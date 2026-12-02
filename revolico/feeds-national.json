@@ -1,0 +1,225 @@
+{
+  "landlordType": "MONEDA_NACIONAL",
+  "sourceUrl": "https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-a-cubanos",
+  "fetchedAt": "2026-11-30T11:52:00.798Z",
+  "snapshotAt": "2026-11-30T11:52:00.798Z",
+  "live": true,
+  "items": [
+    {
+      "id": "53086588",
+      "title": "🏠✨ APARTAMENTO EN RENTA (DIARIA) AMUEBLADO EN BOYEROS, CERCA DEL AEROPUERTO  ✨🏠  – ENTRADA INDEPENDIENTE",
+      "price": 20,
+      "currency": "USD",
+      "location": "Marianao, La Habana",
+      "phone": "+5353177405",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/53086588.jpg"
+    },
+    {
+      "id": "58855536",
+      "title": "Alquiler por tiempo indefinido en la lisa",
+      "price": 50,
+      "currency": "USD",
+      "location": "La Lisa, La Habana",
+      "phone": "+5352747605",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/58855536.jpg"
+    },
+    {
+      "id": "57862881",
+      "title": "Alquiler indefinido 1 persona",
+      "price": 50,
+      "currency": "USD",
+      "location": "La Lisa, La Habana",
+      "phone": "+5352747605",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/57862881.jpg"
+    },
+    {
+      "id": "53383963",
+      "title": "RENTAMOS CUBANOS",
+      "price": 1000,
+      "currency": "CUP",
+      "location": "Plaza, La Habana",
+      "phone": "+5352890063",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/53383963.jpg"
+    },
+    {
+      "id": "55665182",
+      "title": "Alquiler x Horas",
+      "price": 1000,
+      "currency": "CUP",
+      "location": "Plaza, La Habana",
+      "phone": "+5352890063",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/55665182.jpg"
+    },
+    {
+      "id": "57958954",
+      "title": "HABITACIONES POR HORAS EN LA HABANA | 3 HORAS 3000 CUP | ALGADADIVA",
+      "price": 3000,
+      "currency": "CUP",
+      "location": "Plaza, La Habana",
+      "phone": "+5353028159",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/57958954.jpg"
+    },
+    {
+      "id": "56085688",
+      "title": "Renta para Estudiantes, agua garantizada, a 2 minutos del Amejeiras",
+      "price": 230,
+      "currency": "USD",
+      "location": "Centro Habana, La Habana",
+      "phone": "+5352868917",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/56085688.jpg"
+    },
+    {
+      "id": "56072841",
+      "title": "Renta a 2 cuadras de Amejeiras con respaldo energético",
+      "price": 230,
+      "currency": "USD",
+      "location": "Centro Habana, La Habana",
+      "phone": "+5352868917",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/56072841.jpg"
+    },
+    {
+      "id": "57296983",
+      "title": "Renta en ayestarán y Tulipán lineal o por dias",
+      "price": 120,
+      "currency": "USD",
+      "location": "Cerro, La Habana",
+      "phone": "+5352430701",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/57296983.jpg"
+    },
+    {
+      "id": "56558311",
+      "title": "COD.Z 🔥 ¡Se Alquila Casa  Completa Y Súper Equipada! A 4 Cuadras De La Playa (Se Aceptan Mascotas) 🐶🌊",
+      "price": 80,
+      "currency": "USD",
+      "location": "Habana del Este, La Habana",
+      "phone": "+5350728597",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/56558311.jpg"
+    },
+    {
+      "id": "59108934",
+      "title": "🧏🏻‍♀️ APARTAMENTO EN RENTA EN HABANA VIEJA 🏛️ CASCO HISTÓRICO | 2 HABITACIONES | WIFI 🌴",
+      "price": 25,
+      "currency": "USD",
+      "location": "Habana Vieja, La Habana",
+      "phone": "+5356936802",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/59108934.jpg"
+    },
+    {
+      "id": "59108820",
+      "title": "🧏🏻‍♀️✨ APARTAMENTO EN RENTA EN EL VEDADO | 3 HABITACIONES, PISO 13 Y VISTAS PANORÁMICAS 🌇",
+      "price": 60,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5356936802",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/59108820.jpg"
+    },
+    {
+      "id": "59202890",
+      "title": "🧏🏻‍♀️Casa de Renta por Noches en Centro Habana - Hostal Carlos Rico Casa Colonial 20 USD",
+      "price": 20,
+      "currency": "USD",
+      "location": "Playa, La Habana",
+      "phone": "+5356936802",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/59202890.jpg"
+    },
+    {
+      "id": "52033267",
+      "title": "Casa placa libre, completa, independiente, respaldo energetico, internet, agua permanente, split, cocina infrarrojo+gas",
+      "price": 150,
+      "currency": "USD",
+      "location": "Regla, La Habana",
+      "phone": "+34674332790",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/52033267.jpg"
+    },
+    {
+      "id": "59038666",
+      "title": "Apartamento en alquiler en Centro Habana",
+      "price": 150,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5354702549",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/59038666.jpg"
+    },
+    {
+      "id": "59202491",
+      "title": "Rento apartamento x 4 caminos (cerro)tiempo indefinido",
+      "price": 70000,
+      "currency": "CUP",
+      "location": "Habana Vieja, La Habana",
+      "phone": "+5352531425",
+      "imageUrl": null
+    },
+    {
+      "id": "59202463",
+      "title": "TU ESPACIO IDEAL AL MEJOR PRECIO! DISFRUTA DE COMODIDAD Y TOTAL PRIVACIDAD 🔥",
+      "price": 5000,
+      "currency": "CUP",
+      "location": "Habana del Este, La Habana",
+      "phone": "+5350635446",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/59202463.jpg"
+    },
+    {
+      "id": "54575494",
+      "title": "Al MES APTO DE 2 CUARTOS CONSTRUCCION CAPITALISTA MUY BUEN ESTADO Y BIEN UBICADO  300 USD AL MES.",
+      "price": 300,
+      "currency": "USD",
+      "location": "Habana Vieja, La Habana",
+      "phone": "+34613016432",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/54575494.jpg"
+    },
+    {
+      "id": "53869917",
+      "title": "Puertas blindadas Polimetalicas",
+      "price": 450,
+      "currency": "USD",
+      "location": "Cotorro, La Habana",
+      "phone": "+5359460855",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/53869917.jpg"
+    },
+    {
+      "id": "51837659",
+      "title": "Necesito alquiler en San Miguel del Padrón",
+      "price": 1,
+      "currency": "USD",
+      "location": "San Miguel del Padrón, La Habana",
+      "phone": "+5353796192",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/51837659.jpg"
+    },
+    {
+      "id": "54679071",
+      "title": "Habitaciones privadas ideales para renta de larga estancia . Cerca del hospital Ameijeiras. Zona soterrada.WIFI 24h",
+      "price": 230,
+      "currency": "USD",
+      "location": "Centro Habana, La Habana",
+      "phone": "+5359034256",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/54679071.jpg"
+    },
+    {
+      "id": "58234503",
+      "title": "Se renta confortable apartamento de 1 habitación 🏡",
+      "price": 400,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5353255523",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/58234503.jpg"
+    },
+    {
+      "id": "58437515",
+      "title": "Se Renta Casa Vacía en Siboney! Ideal para almacén o Negocios Mypime",
+      "price": 900,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5353255523",
+      "imageUrl": "./revolico/MONEDA_NACIONAL/58437515.jpg"
+    },
+    {
+      "id": "57721737",
+      "title": "Se alquila EFFiCIENCY en ayestarán",
+      "price": 120,
+      "currency": "USD",
+      "location": "Cerro, La Habana",
+      "phone": "+5352430701",
+      "imageUrl": null
+    }
+  ]
+}

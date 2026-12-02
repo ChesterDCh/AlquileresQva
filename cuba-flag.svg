@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" role="img" aria-label="Bandera de Cuba">
+  <rect width="60" height="40" fill="#fff"/>
+  <rect width="60" height="8" fill="#0b3d91"/>
+  <rect y="16" width="60" height="8" fill="#0b3d91"/>
+  <rect y="32" width="60" height="8" fill="#0b3d91"/>
+  <polygon points="0,0 30,20 0,40" fill="#e31a1c"/>
+  <path d="M11 12.5l1.1 3.4h3.6l-2.9 2.1 1.1 3.4-2.9-2.1-2.9 2.1 1.1-3.4-2.9-2.1h3.6z" fill="#fff"/>
+</svg>

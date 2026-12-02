@@ -1,0 +1,225 @@
+{
+  "landlordType": "DIVISA",
+  "sourceUrl": "https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-a-extranjeros",
+  "fetchedAt": "2026-11-30T11:52:00.798Z",
+  "snapshotAt": "2026-11-30T11:52:00.798Z",
+  "live": true,
+  "items": [
+    {
+      "id": "53065266",
+      "title": "🏠✨ APARTAMENTO AMUEBLADO CERCA DEL AEROPUERTO – BOYEROS ✨🏠 EN ALQUILER (RENTA DIARIA) – ENTRADA INDEPENDIENTE",
+      "price": 20,
+      "currency": "USD",
+      "location": "Marianao, La Habana",
+      "phone": "+5353177405",
+      "imageUrl": "./revolico/DIVISA/53065266.jpg"
+    },
+    {
+      "id": "49481013",
+      "title": "ALQUILO APARTAMENTO COMPLETO  EN PLAZA. (NO FALTA  AGUA NI LUZ). TEMPORADAS CURTAS Y LARGAS OK",
+      "price": 600,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5350525957",
+      "imageUrl": "./revolico/DIVISA/49481013.jpg"
+    },
+    {
+      "id": "52310678",
+      "title": "Cod.Z Alquiler de lujo  en Santa Fe. Capacidad 7 personas 👥",
+      "price": 250,
+      "currency": "USD",
+      "location": "Playa, La Habana",
+      "phone": "+5350728597",
+      "imageUrl": "./revolico/DIVISA/52310678.jpg"
+    },
+    {
+      "id": "59067623",
+      "title": "🧏🏻‍♀️ Habitaciones en Varadero",
+      "price": 30,
+      "currency": "USD",
+      "location": "Cárdenas, Matanzas",
+      "phone": "+5356936802",
+      "imageUrl": "./revolico/DIVISA/59067623.jpg"
+    },
+    {
+      "id": "59109124",
+      "title": "🏡 HAV-🧏🏻‍♀️CASA TALLEDO | APARTAMENTO EN RENTA EN HABANA VIEJA | 5 HUÉSPEDES | 35 USD/NOCHE 🌴",
+      "price": 35,
+      "currency": "USD",
+      "location": "Habana Vieja, La Habana",
+      "phone": "+5356936802",
+      "imageUrl": "./revolico/DIVISA/59109124.jpg"
+    },
+    {
+      "id": "52100792",
+      "title": "Alquiler por horas, días, semanas, meses a extranjeros y nacionales en municipio Regla",
+      "price": 5,
+      "currency": "USD",
+      "location": "Regla, La Habana",
+      "phone": "+34674332790",
+      "imageUrl": "./revolico/DIVISA/52100792.jpg"
+    },
+    {
+      "id": "59202832",
+      "title": "🧏🏻‍♀️Casa de Renta con Piscina en Guanabo - Casa Marbella Vista al Mar 100 USD Fin de Año",
+      "price": 100,
+      "currency": "USD",
+      "location": "Habana del Este, La Habana",
+      "phone": "+5356936802",
+      "imageUrl": "./revolico/DIVISA/59202832.jpg"
+    },
+    {
+      "id": "59202808",
+      "title": "🧏🏻‍♀️Renta Habitaciones Confortables en El Vedado - Marton B&B 45 USD Desayuno Incluido",
+      "price": 45,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5356936802",
+      "imageUrl": "./revolico/DIVISA/59202808.jpg"
+    },
+    {
+      "id": "54891751",
+      "title": "Al mes apto 2 dormitorios Habana Vieja bien ubicado construcción capitalista buen estado 300 dólares al mes",
+      "price": 300,
+      "currency": "USD",
+      "location": "Habana Vieja, La Habana",
+      "phone": "+34613016432",
+      "imageUrl": "./revolico/DIVISA/54891751.jpg"
+    },
+    {
+      "id": "58760003",
+      "title": "🏖️ Cerca del centro de negocios de Miramar 🛜 garaje 3 dormorios  propiedad horizontal comodidad y privacidad e indepen",
+      "price": 700,
+      "currency": "USD",
+      "location": "Playa, La Habana",
+      "phone": "+34685289268",
+      "imageUrl": "./revolico/DIVISA/58760003.jpg"
+    },
+    {
+      "id": "57258638",
+      "title": "RENTA PARA ESTUDIANTE EXTRANJERO",
+      "price": 250,
+      "currency": "USD",
+      "location": "Playa, La Habana",
+      "phone": "+5356577758",
+      "imageUrl": "./revolico/DIVISA/57258638.jpg"
+    },
+    {
+      "id": "56058518",
+      "title": "Vista al mar 💵💵💵💵",
+      "price": 40000,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5352002638",
+      "imageUrl": "./revolico/DIVISA/56058518.jpg"
+    },
+    {
+      "id": "59201424",
+      "title": "Rento en Miramar pequeño Departamento muy Confortable. Ubicado a 4 cuadras de 5ta. Avenida, a 2 del Colegio Español, 5 d",
+      "price": 200,
+      "currency": "CUP",
+      "location": "Playa, La Habana",
+      "phone": "+5352644455",
+      "imageUrl": "./revolico/DIVISA/59201424.jpg"
+    },
+    {
+      "id": "57589755",
+      "title": "SE ALQUILA,RENTA INDEPENDIENTE EN MIRAMAR PLAYA SIN AFECTACIÓN ELÉCTRICA",
+      "price": 30,
+      "currency": "USD",
+      "location": "Playa, La Habana",
+      "phone": "+5352688817",
+      "imageUrl": "./revolico/DIVISA/57589755.jpg"
+    },
+    {
+      "id": "58462777",
+      "title": "Habitación en apartamento compartido 25 y g no se va la corriente con split y refrigerador tambie como oficina o despach",
+      "price": 250,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+34661250973",
+      "imageUrl": "./revolico/DIVISA/58462777.jpg"
+    },
+    {
+      "id": "59167910",
+      "title": "🏠 GRAN RENTA AMPLIA EN KHOLY, PLAYA.",
+      "price": 2800,
+      "currency": "USD",
+      "location": "Playa, La Habana",
+      "phone": "+5352016261",
+      "imageUrl": "./revolico/DIVISA/59167910.jpg"
+    },
+    {
+      "id": "51868231",
+      "title": "RENTA DE APTO CLIMATIZADO...AHORA!",
+      "price": 560,
+      "currency": "USD",
+      "location": "Playa, La Habana",
+      "phone": "+5352016261",
+      "imageUrl": "./revolico/DIVISA/51868231.jpg"
+    },
+    {
+      "id": "57782147",
+      "title": "🏡 BUSCO VIVIENDA EN ALQUILER POR 1 MES  Estoy interesado/a en alquilar una vivienda en bajos, de 2 habitaciones, ubicad",
+      "price": 350,
+      "currency": "USD",
+      "location": "Playa, La Habana",
+      "phone": "+5359103059",
+      "imageUrl": "./revolico/DIVISA/57782147.jpg"
+    },
+    {
+      "id": "58311122",
+      "title": "Se renta apartamento Duplex en 21 y 14, Vedado!",
+      "price": 500,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5353255523",
+      "imageUrl": "./revolico/DIVISA/58311122.jpg"
+    },
+    {
+      "id": "57230303",
+      "title": "Renta por noche en el corazón del Vedado!!!",
+      "price": 25,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5353255523",
+      "imageUrl": "./revolico/DIVISA/57230303.jpg"
+    },
+    {
+      "id": "59001629",
+      "title": "Renta por noche en el corazón del Vedado!",
+      "price": 25,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5353255523",
+      "imageUrl": "./revolico/DIVISA/59001629.jpg"
+    },
+    {
+      "id": "58397753",
+      "title": "Se renta amplio apartamento en Nuevo Vedado!",
+      "price": 600,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5353255523",
+      "imageUrl": "./revolico/DIVISA/58397753.jpg"
+    },
+    {
+      "id": "58212361",
+      "title": "Se renta Casa en Miramar.",
+      "price": 1200,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5353255523",
+      "imageUrl": "./revolico/DIVISA/58212361.jpg"
+    },
+    {
+      "id": "58786105",
+      "title": "Se Renta Confortable Apartamento en Línea y 10.",
+      "price": 350,
+      "currency": "USD",
+      "location": "Plaza, La Habana",
+      "phone": "+5353255523",
+      "imageUrl": "./revolico/DIVISA/58786105.jpg"
+    }
+  ]
+}
