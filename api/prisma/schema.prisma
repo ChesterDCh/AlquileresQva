@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String         @id @default(cuid())
+  name                String
+  email               String?        @unique
+  nick                String?        @unique
+  role                String         @default("INQUILINO") // ARRENDADOR | INQUILINO | GESTOR | ADMIN
+  landlordType        String? // DIVISA | MONEDA_NACIONAL (solo arrendadores)
+  password            String
+  phone               String
+  phoneNormalized     String?        @unique
+  identityCard        String?        @unique // Carnet de identidad (11 dígitos)
+  identityDocumentUrl String? // Foto del carnet o pasaporte
+  oauthProvider       String? // google | apple | facebook
+  oauthProviderId     String? // ID del perfil en el proveedor
+  location            String? // Ubicación informada por el proveedor (si la hay)
+  whatsappPhone       String? // Número activado en CallMeBot para avisos al arrendador
+  whatsappAlerts      Boolean        @default(false) // Aviso cuando recibe una solicitud pendiente
+  residentNational    Boolean        @default(false) // Ciudadanía/residencia nacional declarada al registrarse
+  lastLoginAt         DateTime?
+  createdAt           DateTime       @default(now())
+  properties          Property[]     @relation("OwnerProperties")
+  applications        Application[]  @relation("TenantApplications")
+  favorites           Favorite[]
+  propertyViews       PropertyView[] @relation("UserPropertyViews")
+
+  @@unique([oauthProvider, oauthProviderId])
+}
+
+model Property {
+  id           String         @id @default(cuid())
+  title        String
+  description  String
+  type         String         @default("APARTMENT") // APARTMENT | HOUSE
+  rentalType   String         @default("MONTHS") // HOURLY | DAILY | MONTHS | INDEFINITE
+  landlordType String         @default("DIVISA") // DIVISA | MONEDA_NACIONAL
+  currency     String         @default("CUP") // CUP | USD | EUR
+  price        Float
+  city         String // Provincia
+  address      String
+  bedrooms     Int
+  bathrooms    Int?
+  area         Int?
+  imageUrl     String?
+  imageUrls    String? // JSON: array de hasta 5 URLs de imágenes
+  available    Boolean        @default(true)
+  ownerId      String
+  owner        User           @relation("OwnerProperties", fields: [ownerId], references: [id], onDelete: Cascade)
+  applications Application[]
+  favorites    Favorite[]
+  views        PropertyView[] @relation("UserPropertyViews")
+  /// Moderación del administrador: una publicación oculta solo la ve su arrendador.
+  hiddenAt          DateTime?
+  hiddenReason      String?
+  hiddenByName      String?
+  /// Última edición administrativa, visible como aviso para el arrendador.
+  adminEditAt       DateTime?
+  adminEditReason   String?
+  adminEditChanges  String? // JSON: lista de cambios realizados
+  adminEditByName   String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([city])
+  @@index([type])
+  @@index([hiddenAt])
+}
+
+model Application {
+  id                   String    @id @default(cuid())
+  propertyId           String
+  tenantId             String
+  message              String
+  monthlyIncome        Float?
+  moveInDate           DateTime?
+  status               String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  reservationConfirmed Boolean   @default(false)
+  reservedAt           DateTime?
+  reservationAmount    Float?
+  reservationCurrency  String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  property             Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenant               User      @relation("TenantApplications", fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, tenantId])
+  @@index([tenantId])
+}
+
+model Favorite {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+}
+
+model PropertyView {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  viewedAt   DateTime @default(now())
+  createdAt  DateTime @default(now())
+  user       User     @relation("UserPropertyViews", fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation("UserPropertyViews", fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+  @@index([userId])
+}
+
+model Invoice {
+  id            String    @id @default(cuid())
+  applicationId String?
+  propertyId    String
+  tenantId      String
+  ownerId       String
+  concept       String
+  amount        Float
+  currency      String    @default("CUP")
+  status        String    @default("PENDIENTE") // PAGADO | PENDIENTE | VENCIDO
+  dueDate       DateTime
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([ownerId])
+}
+
+model Contract {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  propertyId      String?
+  partyType       String    @default("INQUILINO") // INQUILINO | ARRENDADOR
+  tenantId        String
+  ownerId         String
+  template        String
+  monthlyRent     Float
+  currency        String    @default("CUP")
+  deposit         Float
+  depositCurrency String    @default("CUP")
+  startDate       DateTime
+  endDate         DateTime
+  renewalDate     DateTime?
+  status          String    @default("ACTIVO") // ACTIVO | RENOVAR | FINALIZADO
+  createdAt       DateTime  @default(now())
+}
+
+model WorkOrder {
+  id           String    @id @default(cuid())
+  propertyId   String?
+  reporterId   String
+  reporterName String
+  title        String
+  description  String
+  status       String    @default("PENDIENTE") // PENDIENTE | EN_CURSO | RESUELTO
+  priority     String    @default("MEDIA") // BAJA | MEDIA | ALTA
+  createdAt    DateTime  @default(now())
+  resolvedAt   DateTime?
+}
+
+model AutomationTask {
+  id         String   @id @default(cuid())
+  propertyId String?
+  contractId String?
+  type       String // CLEANING | MAINTENANCE
+  title      String
+  dueDate    DateTime
+  status     String   @default("PENDIENTE") // PENDIENTE | COMPLETADA
+  createdAt  DateTime @default(now())
+}
+
+model RecoveryRequest {
+  id              String    @id @default(cuid())
+  identityCard    String
+  email           String?
+  phone           String?
+  message         String?
+  status          String    @default("PENDIENTE") // PENDIENTE | REVISADA
+  userId          String?
+  contractId      String?
+  challengeHash   String?
+  challengeSentAt DateTime?
+  challengeExpiry DateTime?
+  attempts        Int       @default(0)
+  verifiedAt      DateTime?
+  resetJti        String?
+  resetUsedAt     DateTime?
+  createdAt       DateTime  @default(now())
+}
+
+/// Registro de modificaciones y eliminaciones hechas desde el panel de control.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actorName  String
+  action     String   // EDITAR_USUARIO | ELIMINAR_USUARIO | RESTAURAR_SITIO
+  targetId   String
+  targetName String
+  reason     String
+  createdAt  DateTime @default(now())
+}

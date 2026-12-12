@@ -1,0 +1,13 @@
+﻿{
+    "recovery":  {
+                     "status":  "PENDIENTE",
+                     "pending":  true,
+                     "reviewed":  false,
+                     "challengeSentAt":  null,
+                     "expiresAt":  null,
+                     "canDelete":  false,
+                     "canSetPassword":  false,
+                     "notification":  null,
+                     "verifiedAt":  null
+                 }
+}

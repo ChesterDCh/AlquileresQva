@@ -1,0 +1,31 @@
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:orientation="vertical">
+	<LinearLayout
+		android:id="@+id/linear1"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:padding="8dp"
+		android:orientation="vertical"
+		android:layout_gravity="center_horizontal|center_vertical">
+		<TextView
+			android:id="@+id/TITULO"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:padding="8dp"
+			android:background="#E1F5FE"
+			android:text="Iniciar Sesión "
+			android:textSize="24sp"
+			android:textStyle="bold"
+			android:textColor="#2196F3" />
+	</LinearLayout>
+	<com.google.android.gms.common.SignInButton
+		android:id="@+id/signinbutton1"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="center_horizontal" />
+</LinearLayout>

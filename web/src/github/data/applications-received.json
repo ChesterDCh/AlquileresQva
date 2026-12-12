@@ -1,0 +1,33 @@
+﻿{
+    "items":  [
+                  {
+                      "id":  "app-demo-1",
+                      "propertyId":  "prop-1",
+                      "tenantId":  "user-tenant",
+                      "message":  "Hola, me interesa mucho el departamento. Trabajo en diseño y busco mudarme el próximo mes. ¿Podemos verlo?",
+                      "monthlyIncome":  42000,
+                      "moveInDate":  "2026-12-15T00:00:00.000Z",
+                      "status":  "PENDING",
+                      "reservationConfirmed":  false,
+                      "reservedAt":  null,
+                      "reservationAmount":  null,
+                      "reservationCurrency":  null,
+                      "createdAt":  "2026-11-29T05:29:22.889Z",
+                      "updatedAt":  "2026-11-29T23:26:10.738Z",
+                      "tenant":  {
+                                     "id":  "user-tenant",
+                                     "name":  "Carlos Inquilino",
+                                     "email":  "inquilino@demo.com",
+                                     "phone":  "+5363179490"
+                                 },
+                      "property":  {
+                                       "id":  "prop-1",
+                                       "title":  "Departamento luminoso en Roma Norte",
+                                       "price":  18500,
+                                       "currency":  "USD",
+                                       "city":  "Ciudad de México",
+                                       "imageUrl":  "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format\u0026fit=crop\u0026w=1200\u0026q=80"
+                                   }
+                  }
+              ]
+}

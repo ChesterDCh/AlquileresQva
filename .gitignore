@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.env
+.env.*
+!*.env.example
+!*.example
+/data/
+api/dbdata/
+api/uploads/
+*.log
+
+# Compilaciones y artefactos
+web/GitHub*/
+web/deploy/
+web/dist/
+mobile/android-webview/app/build/
+mobile/android-webview/local.properties
+*.apk
+*.zip
+*.keystore
+*.jks
+
+# Bases de datos y respaldos locales
+api/prisma/*.db
+api/prisma/*.db.bak-*
+api/prisma/*.db-journal

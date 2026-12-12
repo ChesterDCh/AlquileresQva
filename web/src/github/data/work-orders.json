@@ -1,0 +1,17 @@
+﻿{
+    "items":  [
+                  {
+                      "id":  "workorder-demo-1",
+                      "propertyId":  "prop-3",
+                      "reporterId":  "user-tenant",
+                      "reporterName":  "Carlos Inquilino",
+                      "title":  "Revisar aire acondicionado",
+                      "description":  "El inquilino reportó que el aire acondicionado no enfría correctamente.",
+                      "status":  "EN_CURSO",
+                      "priority":  "MEDIA",
+                      "createdAt":  "2026-11-29T23:26:11.296Z",
+                      "resolvedAt":  null,
+                      "propertyTitle":  "Loft moderno en Polanco"
+                  }
+              ]
+}

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F5F5">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFFFF"
+        android:orientation="vertical"
+        android:paddingLeft="12dp"
+        android:paddingTop="10dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/appTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="#7F1D1D"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/navTabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/navExplore"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:background="#FFFFFF"
+                android:text="@string/nav_explore"
+                android:textColor="#B71C1C"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/navLogin"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:background="#FFFFFF"
+                android:text="@string/nav_login"
+                android:textColor="#B71C1C"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/navRegister"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:background="#D32F2F"
+                android:text="@string/nav_register"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/navRequests"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:background="#FFFFFF"
+                android:text="@string/nav_requests"
+                android:textColor="#B71C1C"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <Spinner
+            android:id="@+id/currencySpinner"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:entries="@array/currencies" />
+    </LinearLayout>
+
+    <WebView
+        android:id="@+id/webView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/footer"
+        android:layout_below="@id/header"
+        android:background="#FFFFFF" />
+
+    <TextView
+        android:id="@+id/footer"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_alignParentBottom="true"
+        android:background="#212121"
+        android:gravity="center_vertical"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:text="@string/footer"
+        android:textColor="#EEEEEE"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/fabContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentRight="true"
+        android:layout_above="@id/footer"
+        android:layout_marginBottom="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginRight="12dp"
+        android:elevation="8dp"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/btnPublish"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="#D32F2F"
+            android:elevation="6dp"
+            android:minWidth="130dp"
+            android:text="@string/publish"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnExit"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:background="#424242"
+            android:elevation="6dp"
+            android:minWidth="130dp"
+            android:text="@string/exit"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp" />
+    </LinearLayout>
+</RelativeLayout>

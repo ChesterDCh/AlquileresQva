@@ -1,0 +1,282 @@
+﻿{
+    "items":  [
+                  {
+                      "id":  "prop-8",
+                      "title":  "Casa campestre en Cuernavaca",
+                      "description":  "Casa con jardín grande, árboles frutales y excelente clima. Tres recámaras, sala amplia y terraza ideal para convivir al aire libre.",
+                      "type":  "HOUSE",
+                      "rentalType":  "INDEFINITE",
+                      "landlordType":  "MONEDA_NACIONAL",
+                      "currency":  "CUP",
+                      "price":  18000,
+                      "city":  "Cuernavaca",
+                      "address":  "Colonia Acapantzingo, Reforma 210",
+                      "bedrooms":  3,
+                      "bathrooms":  2,
+                      "area":  240,
+                      "imageUrl":  "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format\u0026fit=crop\u0026w=1200\u0026q=80",
+                      "imageUrls":  [
+
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner",
+                      "createdAt":  "2026-11-29T05:29:22.673Z",
+                      "updatedAt":  "2026-11-30T03:18:13.148Z",
+                      "owner":  {
+                                    "id":  "user-owner",
+                                    "name":  "María Arrendador"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  0
+                  },
+                  {
+                      "id":  "prop-6",
+                      "title":  "Estudio acogedor en Mérida centro",
+                      "description":  "Estudio totalmente amueblado en el centro de Mérida. Perfecto para una persona o pareja que busque vivir en una zona con mucha cultura y gastronomía.",
+                      "type":  "APARTMENT",
+                      "rentalType":  "HOURLY",
+                      "landlordType":  "MONEDA_NACIONAL",
+                      "currency":  "CUP",
+                      "price":  8500,
+                      "city":  "Mérida",
+                      "address":  "Calle 62 x 55, Centro",
+                      "bedrooms":  1,
+                      "bathrooms":  1,
+                      "area":  42,
+                      "imageUrl":  "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format\u0026fit=crop\u0026w=1200\u0026q=80",
+                      "imageUrls":  [
+
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner",
+                      "createdAt":  "2026-11-29T05:29:22.282Z",
+                      "updatedAt":  "2026-11-29T23:26:10.413Z",
+                      "owner":  {
+                                    "id":  "user-owner",
+                                    "name":  "María Arrendador"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  1
+                  },
+                  {
+                      "id":  "prop-4",
+                      "title":  "Departamento familiar en Guadalajara",
+                      "description":  "Departamento cómodo en zona residencial, con tres recámaras, dos baños y cocina integral. Cerca de escuelas, supermercados y transporte.",
+                      "type":  "APARTMENT",
+                      "rentalType":  "INDEFINITE",
+                      "landlordType":  "MONEDA_NACIONAL",
+                      "currency":  "CUP",
+                      "price":  12500,
+                      "city":  "Guadalajara",
+                      "address":  "Av. Chapalita 1120, Zapopan",
+                      "bedrooms":  3,
+                      "bathrooms":  2,
+                      "area":  120,
+                      "imageUrl":  "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format\u0026fit=crop\u0026w=1200\u0026q=80",
+                      "imageUrls":  [
+
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner",
+                      "createdAt":  "2026-11-29T05:29:21.841Z",
+                      "updatedAt":  "2026-11-29T23:26:10.135Z",
+                      "owner":  {
+                                    "id":  "user-owner",
+                                    "name":  "María Arrendador"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  0
+                  },
+                  {
+                      "id":  "cmx2luwgz00073y0u9y53hwze",
+                      "title":  "Apartamento en Centro Habana - Soterrado",
+                      "description":  "Un Cuarto , con Balbacoa, cocina, un baño y 3 baños en exteriores para visitas.",
+                      "type":  "APARTMENT",
+                      "rentalType":  "MONTHS",
+                      "landlordType":  "MONEDA_NACIONAL",
+                      "currency":  "CUP",
+                      "price":  15000,
+                      "city":  "La Habana",
+                      "address":  "San Nicolas 413",
+                      "bedrooms":  1,
+                      "bathrooms":  null,
+                      "area":  null,
+                      "imageUrl":  null,
+                      "imageUrls":  [
+
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner-2",
+                      "createdAt":  "2026-11-30T01:44:33.252Z",
+                      "updatedAt":  "2026-11-30T01:44:33.252Z",
+                      "owner":  {
+                                    "id":  "user-owner-2",
+                                    "name":  "Ana Rentas"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  0
+                  },
+                  {
+                      "id":  "cmx2o09z50009ijxfvrdwym6n",
+                      "title":  "Para Yumas",
+                      "description":  "Room For rent a extranjeros",
+                      "type":  "HOUSE",
+                      "rentalType":  "INDEFINITE",
+                      "landlordType":  "DIVISA",
+                      "currency":  "USD",
+                      "price":  100,
+                      "city":  "La Habana",
+                      "address":  "Vedad entre manzanillo y Obispo",
+                      "bedrooms":  2,
+                      "bathrooms":  null,
+                      "area":  null,
+                      "imageUrl":  "http://localhost:4000/uploads/property-1b6a0ab8-b5eb-440b-b6b5-943bdb3f2ab9.jpg",
+                      "imageUrls":  [
+                                        "http://localhost:4000/uploads/property-1b6a0ab8-b5eb-440b-b6b5-943bdb3f2ab9.jpg",
+                                        "http://localhost:4000/uploads/property-7c12dd7b-7bbe-4a12-9be3-0de0539c2a7a.jpg",
+                                        "http://localhost:4000/uploads/property-ebf5d52a-6641-4bad-87e2-085e6f4c6c07.jpg",
+                                        "http://localhost:4000/uploads/property-6209e02f-7a3b-447d-a7e5-5e9cf16b958c.jpg",
+                                        "http://localhost:4000/uploads/property-06f176c9-b5a1-4f2b-b746-0fd4e74f2de9.jpg"
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner",
+                      "createdAt":  "2026-11-30T02:44:43.265Z",
+                      "updatedAt":  "2026-11-30T03:15:58.682Z",
+                      "owner":  {
+                                    "id":  "user-owner",
+                                    "name":  "María Arrendador"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  0
+                  },
+                  {
+                      "id":  "prop-7",
+                      "title":  "Penthouse con terraza en Holguín",
+                      "description":  "Penthouse de lujo con terraza, asador y vista panorámica. Dos cuartos en suite, sala doble altura y elevador directo.",
+                      "type":  "APARTMENT",
+                      "rentalType":  "MONTHS",
+                      "landlordType":  "DIVISA",
+                      "currency":  "USD",
+                      "price":  29000,
+                      "city":  "Holguín",
+                      "address":  "Av. 24 de Febrero 1000",
+                      "bedrooms":  2,
+                      "bathrooms":  3,
+                      "area":  150,
+                      "imageUrl":  "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format\u0026fit=crop\u0026w=1200\u0026q=80",
+                      "imageUrls":  [
+
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner-2",
+                      "createdAt":  "2026-11-29T23:26:10.529Z",
+                      "updatedAt":  "2026-11-29T23:26:10.529Z",
+                      "owner":  {
+                                    "id":  "user-owner-2",
+                                    "name":  "Ana Rentas"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  0
+                  },
+                  {
+                      "id":  "prop-5",
+                      "title":  "Casa de 3 recámaras en Monterrey",
+                      "description":  "Casa en condominio con patio, cuarto de servicio y dos lugares de estacionamiento. Zona tranquila con acceso rápido a avenidas principales.",
+                      "type":  "HOUSE",
+                      "rentalType":  "MONTHS",
+                      "landlordType":  "DIVISA",
+                      "currency":  "USD",
+                      "price":  21000,
+                      "city":  "Monterrey",
+                      "address":  "Av. Lázaro Cárdenas 3400",
+                      "bedrooms":  3,
+                      "bathrooms":  2,
+                      "area":  180,
+                      "imageUrl":  "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format\u0026fit=crop\u0026w=1200\u0026q=80",
+                      "imageUrls":  [
+
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner-2",
+                      "createdAt":  "2026-11-29T05:29:22.104Z",
+                      "updatedAt":  "2026-11-29T23:26:10.288Z",
+                      "owner":  {
+                                    "id":  "user-owner-2",
+                                    "name":  "Ana Rentas"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  1
+                  },
+                  {
+                      "id":  "prop-3",
+                      "title":  "Loft moderno en Polanco",
+                      "description":  "Loft de concepto abierto con acabados contemporáneos, terraza privada y vista a la ciudad. Edificio con gimnasio, alberca y seguridad 24 horas.",
+                      "type":  "APARTMENT",
+                      "rentalType":  "MONTHS",
+                      "landlordType":  "DIVISA",
+                      "currency":  "USD",
+                      "price":  24500,
+                      "city":  "Ciudad de México",
+                      "address":  "Emilio Castelar 88, Polanco",
+                      "bedrooms":  1,
+                      "bathrooms":  1,
+                      "area":  68,
+                      "imageUrl":  "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format\u0026fit=crop\u0026w=1200\u0026q=80",
+                      "imageUrls":  [
+
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner-2",
+                      "createdAt":  "2026-11-29T05:29:21.649Z",
+                      "updatedAt":  "2026-11-29T23:26:09.963Z",
+                      "owner":  {
+                                    "id":  "user-owner-2",
+                                    "name":  "Ana Rentas"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  0
+                  },
+                  {
+                      "id":  "prop-1",
+                      "title":  "Departamento luminoso en Roma Norte",
+                      "description":  "Bonito departamento con mucha luz natural, sala amplia, cocina equipada y balcón. A una cuadra de café de especialidad y parques. Incluye lugar de estacionamiento y áreas comunes.",
+                      "type":  "APARTMENT",
+                      "rentalType":  "MONTHS",
+                      "landlordType":  "DIVISA",
+                      "currency":  "USD",
+                      "price":  18500,
+                      "city":  "Ciudad de México",
+                      "address":  "Colima 145, Roma Norte",
+                      "bedrooms":  2,
+                      "bathrooms":  2,
+                      "area":  85,
+                      "imageUrl":  "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format\u0026fit=crop\u0026w=1200\u0026q=80",
+                      "imageUrls":  [
+
+                                    ],
+                      "available":  true,
+                      "ownerId":  "user-owner",
+                      "createdAt":  "2026-11-29T05:29:21.275Z",
+                      "updatedAt":  "2026-11-29T23:26:09.729Z",
+                      "owner":  {
+                                    "id":  "user-owner",
+                                    "name":  "María Arrendador"
+                                },
+                      "favorite":  false,
+                      "viewedAt":  null,
+                      "applicationsCount":  1
+                  }
+              ],
+    "total":  9,
+    "page":  1,
+    "limit":  24,
+    "totalPages":  1
+}

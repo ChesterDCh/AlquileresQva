@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { BellRing, ClipboardList, Heart, LayoutDashboard, LogOut, PlusCircle } from 'lucide-react';
+
+import { useAuth } from '../auth';
+import { Brand } from './Brand';
+import { RecoveryPasswordModal } from './RecoveryPasswordModal';
+
+export function Header() {
+  const { user, logout, recovery } = useAuth();
+  const navigate = useNavigate();
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+
+  return (
+    <header className="site-header">
+      <div className="container header-inner">
+        <Brand />
+
+        <nav className="main-nav" aria-label="Navegación principal">
+          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
+            Explorar
+          </NavLink>
+          {user?.role === 'ARRENDADOR' && (
+            <NavLink
+              to="/panel?tab=publicar"
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              <PlusCircle size={16} /> Publicar
+            </NavLink>
+          )}
+          {(user?.role === 'GESTOR' || user?.role === 'ADMIN') && (
+            <NavLink to="/admin" className={({ isActive }) => (isActive ? 'active' : '')}>
+              <LayoutDashboard size={16} /> Panel de control
+            </NavLink>
+          )}
+          {user && user.role !== 'GESTOR' && user.role !== 'ADMIN' && (
+            <NavLink
+              to={user.role === 'ARRENDADOR' ? '/panel?tab=recibidas' : '/panel?tab=mias'}
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              <ClipboardList size={16} /> Solicitudes
+            </NavLink>
+          )}
+        </nav>
+
+        <div className="header-actions">
+          {user ? (
+            <>
+              <Link to="/panel?tab=favoritos" className="icon-link" title="Favoritos">
+                <Heart size={19} />
+              </Link>
+              {recovery?.reviewed && (
+                <button
+                  type="button"
+                  className="recovery-alert-pill"
+                  onClick={() => setRecoveryOpen(true)}
+                  title={recovery.notification || 'ya puedes crear una nueva contraseña'}
+                >
+                  <BellRing size={15} /> ya puedes crear una nueva contraseña
+                </button>
+              )}
+              <span className="user-pill" title={user.email || user.phone}>
+                {user.name.split(' ')[0]}
+              </span>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  logout();
+                  navigate('/');
+                }}
+                title="Cerrar sesión"
+              >
+                <LogOut size={16} /> <span className="hide-mobile">Salir</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/acceso" className="btn btn-ghost btn-sm">
+                Iniciar sesión
+              </Link>
+              <Link to="/acceso?mode=register" className="btn btn-primary btn-sm">
+                Crear cuenta
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+      {recoveryOpen && recovery?.reviewed && (
+        <RecoveryPasswordModal recovery={recovery} onClose={() => setRecoveryOpen(false)} />
+      )}
+    </header>
+  );
+}

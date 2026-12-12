@@ -1,0 +1,31 @@
+﻿{
+    "id":  "prop-8",
+    "title":  "Casa campestre en Cuernavaca",
+    "description":  "Casa con jardín grande, árboles frutales y excelente clima. Tres recámaras, sala amplia y terraza ideal para convivir al aire libre.",
+    "type":  "HOUSE",
+    "rentalType":  "INDEFINITE",
+    "landlordType":  "MONEDA_NACIONAL",
+    "currency":  "CUP",
+    "price":  18000,
+    "city":  "Cuernavaca",
+    "address":  "Colonia Acapantzingo, Reforma 210",
+    "bedrooms":  3,
+    "bathrooms":  2,
+    "area":  240,
+    "imageUrl":  "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format\u0026fit=crop\u0026w=1200\u0026q=80",
+    "imageUrls":  [
+
+                  ],
+    "available":  true,
+    "ownerId":  "user-owner",
+    "createdAt":  "2026-11-29T05:29:22.673Z",
+    "updatedAt":  "2026-11-30T03:18:13.148Z",
+    "owner":  {
+                  "id":  "user-owner",
+                  "name":  "María Arrendador",
+                  "phone":  "55 1234 5678"
+              },
+    "favorite":  false,
+    "applied":  false,
+    "applicationsCount":  0
+}

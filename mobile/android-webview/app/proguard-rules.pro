@@ -1,0 +1,2 @@
+-keep class cu.github.alquileres.AndroidBridge { *; }
+-keepattributes *JavascriptInterface*
