@@ -62,6 +62,9 @@ app.use('/api/camera', cameraRoutes);
 
 // La APK y la web local se sirven desde la misma API (un solo puerto).
 const webDist = path.resolve(process.cwd(), '..', 'web', 'dist');
+app.get(['/AlquileresQva', '/AlquileresQva/'], (_req, res) => {
+  res.redirect('/');
+});
 app.use(express.static(webDist));
 app.get('*', (req, res, next) => {
   if (

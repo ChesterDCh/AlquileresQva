@@ -306,6 +306,11 @@ Cambios de la interfaz web (`web/`), ordenados de la versión más reciente a la
 
 ## 12. Publicar en GitHub
 
+El repositorio `https://github.com/ChesterDCh/AlquileresQva` usa dos ramas:
+
+- `main`: la web compilada que publica GitHub Pages (sin publicaciones de demostración).
+- `codigo`: el código fuente completo (`api/`, `web/`, `mobile/` y scripts), sin secretos ni artefactos.
+
 Antes del primer `commit`, crea un `.gitignore` en la raíz para no subir dependencias ni secretos:
 
 ```gitignore
@@ -346,13 +351,15 @@ El proyecto Sketchware Pro instalado en el Redmi A3x se identifica como **Alquil
 - `bak/` y `backup-mochila-data602/` — datos internos de Sketchware para restauración.
 - `project-603.bin` — metadatos cifrados del proyecto.
 
-La versión Android distribuible está en `mobile/android-webview/`. Es un proyecto nativo con el mismo `applicationId` y una capa WebView que abre `http://localhost:8088/AlquileresQva/`. El puerto se reenvía al teléfono con:
+La versión Android distribuible está en `mobile/android-webview/`. Es un proyecto nativo con el mismo `applicationId` y una capa WebView que abre `http://localhost:4000/AlquileresQva/`; la API redirige a `/` y sirve la web y la API en el mismo puerto. El puerto se reenvía al teléfono con:
 
 ```bash
-adb reverse tcp:8088 tcp:8088
+adb reverse tcp:4000 tcp:4000
 ```
 
-La actividad nativa aporta cabecera fija, tabla de navegación, desplegable de divisa (`CUP/USD/EUR`), pie fijo, botones flotantes **Publicar** y **Salir**, puente `AndroidBridge` que captura clics/campos/rutas emitidos por la versión web y persistencia en `SharedPreferences`. Las imágenes (`ic_launcher.png` y `cuba-flag.svg`) se incluyen dentro del APK. Si el servidor local no responde, la WebView abre automáticamente la copia estática empaquetada en `assets/site/`. Al terminar la carga, la actividad inyecta los snapshots reales de Revolico desde `assets/revolico/` mediante `window.__updateRevolicoFeed`, generados con `scripts/refresh-revolico.cjs`.
+La actividad nativa aporta cabecera fija, tabla de navegación, desplegable de divisa (`CUP/USD/EUR`), pie fijo, botones flotantes **Publicar propiedad** y **Salir**, puente `AndroidBridge` que captura clics/campos/rutas emitidos por la versión web y persistencia en `SharedPreferences`. El icono sale de `web/Alquileres en La Habana.jpg`. Si el servidor local no responde, la WebView abre automáticamente la copia estática empaquetada en `assets/site/`.
+
+Cada pulsación de un botón, enlace o campo actualiza en segundo plano la caché del teléfono (`web/src/lib/publicCache.ts`): vuelve a descargar el listado del índice y los dos feeds de Revolico y los guarda en `localStorage`. La portada arranca sin publicaciones de demostración (`web/src/github/setup.ts` y `api/prisma/seed.ts`); las publicaciones reales las crean los usuarios desde la APK.
 
 Para compilar y usar el APK con JDK 17, Android SDK y Gradle 8.7:
 
@@ -360,10 +367,12 @@ Para compilar y usar el APK con JDK 17, Android SDK y Gradle 8.7:
 # desde mobile/android-webview
 gradle assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb reverse tcp:8088 tcp:8088
+adb reverse tcp:4000 tcp:4000
 ```
 
-La APK queda en `app/build/outputs/apk/debug/app-debug.apk`. Los metadatos cifrados del proyecto Sketchware original no se sobrescribieron; por eso el proyecto `603` sigue intacto y se puede restaurar desde `mobile/sketchware-backup/`.
+Si no hay Android Studio ni Gradle instalados, `mobile/android-webview/repack_apk.py` reempaqueta el APK existente: parchea la URL de la API en `classes.dex`, reemplaza iconos y `assets/site/`, alinea `resources.arsc` a 4 bytes y elimina la firma vieja para volver a firmar con `apksigner`. La APK instalada en el **Vortex HD65 Ultra** se generó así y quedó en `app/build/outputs/apk/debug/AlquileresQva-1.3.apk`.
+
+Los metadatos cifrados del proyecto Sketchware original no se sobrescribieron; por eso el proyecto `603` sigue intacto y se puede restaurar desde `mobile/sketchware-backup/`.
 
 ## 14. Actualizar Revolico
 
