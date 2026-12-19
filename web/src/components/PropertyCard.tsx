@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BedDouble, Clock3, Eye, EyeOff, Heart, House, MapPin, Pencil, Trash2 } from 'lucide-react';
+import { BedDouble, Clock3, Eye, EyeOff, Heart, House, MapPin, Palmtree, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { formatDate, formatPrice, formatRelativeTime, rentalTypeLabel, typeLabel } from '../utils';
@@ -34,6 +34,7 @@ export function PropertyCard({
       ? [property.imageUrl]
       : [];
   const national = property.landlordType === 'MONEDA_NACIONAL';
+  const vacation = property.landlordType === 'VACACIONAL';
   const propertyStatus =
     property.status || (property.available ? 'DISPONIBLE' : 'OCUPADA');
   const statusClass =
@@ -164,8 +165,12 @@ export function PropertyCard({
           </div>
         )}
         <span className="card-type">{typeLabel[property.type]}</span>
-        {property.rentalType && (
-          <span className="card-type rental-type">{rentalTypeLabel[property.rentalType]}</span>
+        {vacation ? (
+          <span className="card-type vacation-type">Renta vacacional</span>
+        ) : (
+          property.rentalType && (
+            <span className="card-type rental-type">{rentalTypeLabel[property.rentalType]}</span>
+          )
         )}
         {showStatus && <span className={`property-status ${statusClass}`}>{statusLabel}</span>}
         <button
@@ -197,9 +202,9 @@ export function PropertyCard({
         </div>
       )}
 
-      <div className={`card-description ${national ? 'national' : 'divisa'}`}>
+      <div className={`card-description ${vacation ? 'vacation' : national ? 'national' : 'divisa'}`}>
         <span className="description-label">
-          {national ? 'Arrendamiento Nacional' : 'Arrendado Divisa'}
+          {vacation ? 'Renta Vacacional' : national ? 'Arrendamiento Nacional' : 'Arrendado Divisa'}
         </span>
         <p>{property.description}</p>
       </div>

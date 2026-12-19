@@ -8,6 +8,11 @@ import './styles.css';
 installGitHubMock();
 installPublicCache();
 
+// La APK Android usa sus propios botones flotantes: se oculta la navegación del sitio.
+if (/AlquileresQvaAndroid/i.test(navigator.userAgent) || 'AndroidBridge' in window) {
+  document.body.classList.add('android-app');
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

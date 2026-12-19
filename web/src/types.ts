@@ -1,6 +1,7 @@
 export type PropertyType = 'APARTMENT' | 'HOUSE';
 export type RentalType = 'HOURLY' | 'DAILY' | 'MONTHS' | 'INDEFINITE';
-export type LandlordType = 'DIVISA' | 'MONEDA_NACIONAL';
+export type LandlordType = 'DIVISA' | 'MONEDA_NACIONAL' | 'VACACIONAL';
+export type VacationKind = 'PLAYA' | 'PISCINA';
 export type Currency = 'CUP' | 'USD' | 'EUR';
 export type ApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type UserRole = 'ARRENDADOR' | 'INQUILINO' | 'GESTOR' | 'ADMIN';
@@ -122,6 +123,10 @@ export interface FeedAd {
   location: string;
   phone: string;
   imageUrl: string | null;
+  /** Renta vacacional: se avisa en el detalle del anuncio. */
+  vacation?: boolean;
+  beach?: boolean;
+  pool?: boolean;
 }
 
 export interface FeedResponse {

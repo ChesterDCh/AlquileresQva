@@ -1,40 +1,114 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Phone } from 'lucide-react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, MapPin, Palmtree, Phone, Waves } from 'lucide-react';
 import { api } from '../api';
+import { vacationKinds } from '../constants';
 import { CACHE_KEYS, readCache } from '../lib/publicCache';
-import type { FeedResponse, LandlordType } from '../types';
+import type { FeedAd, FeedResponse, LandlordType, VacationKind } from '../types';
 
 interface Props {
   landlordType: LandlordType;
+  /** Filtro compartido con la barra de filtros de la página principal. */
+  vacationFilter?: '' | VacationKind;
 }
+
+interface FeedItem extends FeedAd {
+  source: LandlordType;
+}
+
+const BEACH_WORDS = /playa|beach|\bmar\b|marina|costa|varadero|malec[oó]n|litoral/i;
+const POOL_WORDS = /piscina|pool|alberca/i;
 
 const money = (value: number) =>
   new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(value);
 
-export function RevolicoFeed({ landlordType }: Props) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [feed, setFeed] = useState<FeedResponse | null>(
-    () => readCache<FeedResponse>(CACHE_KEYS.feed(landlordType)),
+function withVacationFlags(ad: FeedAd, source: LandlordType): FeedItem {
+  const vacation = source === 'VACACIONAL' || Boolean(ad.vacation);
+  if (!vacation) return { ...ad, source };
+  const title = ad.title || '';
+  return {
+    ...ad,
+    source,
+    vacation: true,
+    beach: BEACH_WORDS.test(title),
+    pool: POOL_WORDS.test(title),
+  };
+}
+
+/** Une los anuncios nacionales con los vacacionales intercalando uno de cada dos. */
+function mergeFeeds(feeds: FeedResponse[]): FeedItem[] {
+  if (!feeds.length) return [];
+  const [primary, ...rest] = feeds;
+  const primaryItems = (primary.items || []).map((ad) => withVacationFlags(ad, primary.landlordType));
+  const extras = rest.flatMap((feed) =>
+    (feed.items || []).map((ad) => withVacationFlags(ad, feed.landlordType)),
   );
+
+  const seen = new Set<string>();
+  const merged: FeedItem[] = [];
+  const push = (item: FeedItem) => {
+    const key = `${item.source}:${item.id}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(item);
+  };
+
+  let extraIndex = 0;
+  primaryItems.forEach((item, index) => {
+    push(item);
+    if ((index + 1) % 2 === 0 && extraIndex < extras.length) push(extras[extraIndex++]);
+  });
+  while (extraIndex < extras.length) push(extras[extraIndex++]);
+  return merged;
+}
+
+function cacheFeeds(types: LandlordType[]): FeedResponse[] {
+  return types
+    .map((type) => readCache<FeedResponse>(CACHE_KEYS.feed(type)))
+    .filter((feed): feed is FeedResponse => Boolean(feed));
+}
+
+function feedTypesFor(landlordType: LandlordType): LandlordType[] {
+  // La renta vacacional se muestra junto a los alquileres nacionales.
+  return landlordType === 'MONEDA_NACIONAL' ? ['MONEDA_NACIONAL', 'VACACIONAL'] : [landlordType];
+}
+
+export function RevolicoFeed({ landlordType, vacationFilter = '' }: Props) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [feeds, setFeeds] = useState<FeedResponse[]>(() => cacheFeeds(feedTypesFor(landlordType)));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [kind, setKind] = useState<'' | VacationKind>(vacationFilter);
+
+  useEffect(() => {
+    setKind(vacationFilter);
+  }, [vacationFilter]);
 
   useEffect(() => {
     let active = true;
+    const types = feedTypesFor(landlordType);
 
     const load = () => {
+      const cached = cacheFeeds(types);
+      if (cached.length) setFeeds(cached);
       setLoading(true);
       setError('');
 
-      api<FeedResponse>(`/feeds/revolico?landlordType=${landlordType}`)
-        .then((data) => {
-          if (active) setFeed(data);
-        })
-        .catch((err: Error) => {
+      Promise.allSettled(
+        types.map((type) => api<FeedResponse>(`/feeds/revolico?landlordType=${type}`)),
+      )
+        .then((results) => {
           if (!active) return;
-          const cached = readCache<FeedResponse>(CACHE_KEYS.feed(landlordType));
-          if (cached) setFeed(cached);
-          else setError(err.message);
+          const loaded = results
+            .filter((result): result is PromiseFulfilledResult<FeedResponse> => result.status === 'fulfilled')
+            .map((result) => result.value);
+          if (loaded.length) {
+            setFeeds(loaded);
+            return;
+          }
+          const reason = results.find((result) => result.status === 'rejected') as
+            | PromiseRejectedResult
+            | undefined;
+          setError(reason?.reason?.message || 'No se pudieron cargar los anuncios de Revolico');
         })
         .finally(() => {
           if (active) setLoading(false);
@@ -43,8 +117,8 @@ export function RevolicoFeed({ landlordType }: Props) {
 
     load();
     const onCache = () => {
-      const cached = readCache<FeedResponse>(CACHE_KEYS.feed(landlordType));
-      if (cached && active) setFeed(cached);
+      const cached = cacheFeeds(types);
+      if (cached.length && active) setFeeds(cached);
     };
     window.addEventListener('revolico-feed-updated', load);
     window.addEventListener('alquileresqva-cache-updated', onCache);
@@ -56,11 +130,38 @@ export function RevolicoFeed({ landlordType }: Props) {
     };
   }, [landlordType]);
 
+  const items = useMemo(() => mergeFeeds(feeds), [feeds]);
+  const hasVacation = items.some((item) => item.vacation);
+  const visible = kind
+    ? items.filter((item) => item.vacation && (kind === 'PLAYA' ? item.beach : item.pool))
+    : items;
+
   const isNational = landlordType === 'MONEDA_NACIONAL';
-  const label = isNational ? 'Arrendador Moneda Nacional' : 'Arrendador Divisa';
+  const isVacation = landlordType === 'VACACIONAL';
+  const label = isVacation
+    ? 'Arrendador Vacacional'
+    : isNational
+      ? 'Arrendador Moneda Nacional y Vacacional'
+      : 'Arrendador Divisa';
+  const sourceUrls = Array.from(new Set(feeds.map((feed) => feed.sourceUrl).filter(Boolean)));
+  const fetchedAt = feeds
+    .map((feed) => feed.fetchedAt)
+    .filter(Boolean)
+    .sort()
+    .pop();
+
   const scroll = (direction: -1 | 1) => {
     trackRef.current?.scrollBy({ left: direction * 340, behavior: 'smooth' });
   };
+
+  const kindLabel = (ad: FeedItem) =>
+    ad.beach && ad.pool
+      ? 'Casa en la Playa · Piscina'
+      : ad.beach
+        ? 'Casa en la Playa'
+        : ad.pool
+          ? 'Casa con Piscina'
+          : '';
 
   return (
     <section className="container section revolico-section">
@@ -69,7 +170,11 @@ export function RevolicoFeed({ landlordType }: Props) {
           <span className="eyebrow">Anuncios de Revolico · {label}</span>
           <h2>Otras opciones que podrían interesarte</h2>
           <p className="muted">
-            Publicaciones de {isNational ? 'alquiler a cubanos' : 'alquiler a extranjeros'} en Revolico.
+            {isVacation
+              ? 'Casas de renta vacacional: en la playa o con piscina.'
+              : isNational
+                ? 'Publicaciones de alquiler nacional y vacacional en Revolico.'
+                : 'Publicaciones de alquiler a extranjeros en Revolico.'}
           </p>
         </div>
         <div className="carousel-controls">
@@ -81,6 +186,29 @@ export function RevolicoFeed({ landlordType }: Props) {
           </button>
         </div>
       </div>
+
+      {hasVacation && (
+        <div className="revolico-kind-filter" role="group" aria-label="Tipo de renta vacacional">
+          <button
+            type="button"
+            className={kind === '' ? 'active' : ''}
+            onClick={() => setKind('')}
+          >
+            Todas
+          </button>
+          {vacationKinds.map((option) => (
+            <button
+              type="button"
+              key={option.value}
+              className={`${kind === option.value ? 'active' : ''} vacation`}
+              onClick={() => setKind(kind === option.value ? '' : option.value)}
+            >
+              {option.value === 'PLAYA' ? <Waves size={14} /> : <Palmtree size={14} />}
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error && <div className="alert alert-error">{error}</div>}
 
@@ -96,8 +224,11 @@ export function RevolicoFeed({ landlordType }: Props) {
         </div>
       ) : (
         <div className="revolico-track" ref={trackRef}>
-          {feed?.items.map((ad) => (
-            <article className={`revolico-card${isNational ? ' cup-card' : ''}`} key={ad.id}>
+          {visible.map((ad) => (
+            <article
+              className={`revolico-card${isNational && ad.source === 'MONEDA_NACIONAL' ? ' cup-card' : ''}${ad.vacation ? ' vacation-card' : ''}`}
+              key={`${ad.source}-${ad.id}`}
+            >
               {ad.imageUrl && (
                 <img
                   className="revolico-media"
@@ -109,14 +240,29 @@ export function RevolicoFeed({ landlordType }: Props) {
                   }}
                 />
               )}
+              {ad.vacation && (
+                <span className="revolico-vacation-badge">
+                  <Palmtree size={12} /> Renta vacacional
+                </span>
+              )}
               <div className="revolico-body">
-                <div className={`revolico-price ${isNational ? 'cup' : 'divisa'}`}>
-                  {money(ad.price)} <span>{isNational ? 'CUP' : ad.currency || 'USD'}</span>
+                <div
+                  className={`revolico-price ${
+                    ad.source === 'MONEDA_NACIONAL' ? 'cup' : 'divisa'
+                  }`}
+                >
+                  {money(ad.price)} <span>{ad.currency || (ad.source === 'MONEDA_NACIONAL' ? 'CUP' : 'USD')}</span>
                 </div>
                 <h3 title={ad.title}>{ad.title}</h3>
                 <p className="revolico-location">
                   <MapPin size={14} /> {ad.location || 'Ubicación no indicada'}
                 </p>
+                {ad.vacation && (
+                  <p className="revolico-vacation-note">
+                    {ad.beach ? <Waves size={13} /> : <Palmtree size={13} />}
+                    Renta vacacional{kindLabel(ad) ? ` · ${kindLabel(ad)}` : ''}
+                  </p>
+                )}
                 <a className="revolico-phone" href={`tel:${ad.phone.replace(/\s/g, '')}`}>
                   <Phone size={14} /> {ad.phone}
                 </a>
@@ -126,16 +272,22 @@ export function RevolicoFeed({ landlordType }: Props) {
         </div>
       )}
 
+      {!loading && visible.length === 0 && (
+        <p className="muted">No hay anuncios que coincidan con el filtro seleccionado.</p>
+      )}
+
       <div className="revolico-footer">
         <span>
-          {feed?.live === false ? 'Copia de anuncios actualizada' : 'Anuncios tomados de Revolico'}
-          {feed?.fetchedAt ? ` · ${new Date(feed.fetchedAt).toLocaleDateString('es-MX')}` : ''}
+          {feeds.some((feed) => feed.live === false)
+            ? 'Copia de anuncios actualizada'
+            : 'Anuncios tomados de Revolico'}
+          {fetchedAt ? ` · ${new Date(fetchedAt).toLocaleDateString('es-MX')}` : ''}
         </span>
-        {feed?.sourceUrl && (
-          <a href={feed.sourceUrl} target="_blank" rel="noreferrer">
-            Ver en Revolico ↗
+        {sourceUrls.map((url) => (
+          <a key={url} href={url} target="_blank" rel="noreferrer">
+            Ver en Revolico →
           </a>
-        )}
+        ))}
       </div>
     </section>
   );

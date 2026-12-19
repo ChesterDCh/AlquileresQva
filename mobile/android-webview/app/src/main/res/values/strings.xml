@@ -2,15 +2,7 @@
 <resources>
     <string name="app_name">AlquileresQva</string>
     <string name="nav_explore">Explorar</string>
-    <string name="nav_login">Acceder</string>
-    <string name="nav_register">Crear cuenta</string>
     <string name="nav_requests">Solicitudes</string>
-    <string name="publish">Publicar propiedad</string>
+    <string name="publish">Publicar</string>
     <string name="exit">Salir</string>
-    <string name="footer">AlquileresQva · API local 4000</string>
-    <string-array name="currencies">
-        <item>CUP</item>
-        <item>USD</item>
-        <item>EUR</item>
-    </string-array>
 </resources>

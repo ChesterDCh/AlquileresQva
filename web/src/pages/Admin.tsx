@@ -1274,6 +1274,7 @@ export function Admin() {
                         <select value={userForm.landlordType} onChange={(e) => setUserForm({ ...userForm, landlordType: e.target.value })}>
                           <option value="DIVISA">DIVISA</option>
                           <option value="MONEDA_NACIONAL">MONEDA_NACIONAL</option>
+                          <option value="VACACIONAL">VACACIONAL</option>
                         </select>
                       </label>
                     )}

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+﻿import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -12,6 +12,7 @@ import {
   House,
   MapPin,
   MessageCircle,
+  Palmtree,
   Phone,
   Send,
   Wallet,
@@ -281,6 +282,26 @@ export function PropertyDetail() {
       <Link to="/" className="back-link">
         <ArrowLeft size={16} /> Volver a las propiedades
       </Link>
+
+      {property.landlordType === 'VACACIONAL' && (
+        <div className="vacation-notice">
+          <Palmtree size={17} />
+          Renta vacacional
+          {[
+            /playa|beach|\bmar\b|marina|costa|varadero|malec[oó]n|litoral/i.test(
+              `${property.title} ${property.description}`,
+            )
+              ? 'Casa en la Playa'
+              : '',
+            /piscina|pool|alberca/i.test(`${property.title} ${property.description}`)
+              ? 'Casa con Piscina'
+              : '',
+          ]
+            .filter(Boolean)
+            .map((kind) => ` · ${kind}`)
+            .join('')}
+        </div>
+      )}
 
       <div className="detail-grid">
         <div className="detail-main">

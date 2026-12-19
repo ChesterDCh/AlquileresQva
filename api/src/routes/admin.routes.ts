@@ -43,7 +43,7 @@ const userEditSchema = z.object({
   phone: z.string().trim().min(8, 'Teléfono inválido').max(30).optional(),
   identityCard: z.union([z.string().trim().regex(/^\d{11}$/, 'El carnet debe tener 11 números.'), z.literal('')]).optional(),
   role: z.enum(['ARRENDADOR', 'INQUILINO', 'GESTOR', 'ADMIN']).optional(),
-  landlordType: z.enum(['DIVISA', 'MONEDA_NACIONAL']).nullable().optional(),
+  landlordType: z.enum(['DIVISA', 'MONEDA_NACIONAL', 'VACACIONAL']).nullable().optional(),
   why: z.string().trim().min(5, 'Escribe el motivo de la modificación').max(500),
 });
 

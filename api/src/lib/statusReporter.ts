@@ -20,6 +20,7 @@ const rentalLabels: Record<string, string> = {
 const landlordLabels: Record<string, string> = {
   DIVISA: 'Arrendador Divisa',
   MONEDA_NACIONAL: 'Arrendador Moneda Nacional',
+  VACACIONAL: 'Arrendador Vacacional',
 };
 
 async function report(): Promise<void> {

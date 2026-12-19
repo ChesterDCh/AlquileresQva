@@ -29,7 +29,7 @@ const registerSchema = z.object({
     .regex(/^\d{11}$/, 'El carnet de identidad debe tener 11 números'),
   identityDocumentUrl: z.string().url('Sube una foto de tu carnet de identidad o pasaporte'),
   role: z.enum(['ARRENDADOR', 'INQUILINO']).default('INQUILINO'),
-  landlordType: z.enum(['DIVISA', 'MONEDA_NACIONAL']).optional(),
+  landlordType: z.enum(['DIVISA', 'MONEDA_NACIONAL', 'VACACIONAL']).optional(),
   whatsappPhone: optionalText(z.string().trim().max(30)),
   whatsappAlerts: z.coerce.boolean().optional(),
   residentNational: z.coerce.boolean().optional(),
@@ -59,7 +59,7 @@ const preferencesSchema = z.object({
   whatsappPhone: optionalText(z.string().trim().max(30)),
   whatsappAlerts: z.boolean().optional(),
   residentNational: z.boolean().optional(),
-  landlordType: z.enum(['DIVISA', 'MONEDA_NACIONAL']).optional(),
+  landlordType: z.enum(['DIVISA', 'MONEDA_NACIONAL', 'VACACIONAL']).optional(),
 });
 
 const digits = (value: string) => value.replace(/\D/g, '');

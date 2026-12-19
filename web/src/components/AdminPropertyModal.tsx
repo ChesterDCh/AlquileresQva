@@ -200,6 +200,7 @@ export function AdminPropertyModal({ property, mode, onClose, onSaved }: AdminPr
               >
                 <option value="DIVISA">Arrendador Divisa</option>
                 <option value="MONEDA_NACIONAL">Arrendador Moneda Nacional</option>
+                <option value="VACACIONAL">Arrendador Vacacional</option>
               </select>
             </label>
             <label>

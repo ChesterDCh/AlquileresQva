@@ -52,6 +52,7 @@ export const rentalTypeLabel: Record<RentalType, string> = {
 export const landlordTypeLabel: Record<LandlordType, string> = {
   DIVISA: 'Arrendador Divisa',
   MONEDA_NACIONAL: 'Arrendador Moneda Nacional',
+  VACACIONAL: 'Arrendador Vacacional',
 };
 
 export const statusLabel: Record<ApplicationStatus, string> = {

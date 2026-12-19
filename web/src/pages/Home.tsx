@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+﻿import { useEffect, useState, type FormEvent } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { api, buildQuery } from '../api';
 import { AdminPropertyModal } from '../components/AdminPropertyModal';
@@ -6,8 +6,8 @@ import { PropertyCard } from '../components/PropertyCard';
 import { RevolicoFeed } from '../components/RevolicoFeed';
 import { CACHE_KEYS, readCache } from '../lib/publicCache';
 import { useAuth } from '../auth';
-import type { LandlordType, Paginated, Property, PropertyType, RentalType } from '../types';
-import { cubanProvinces } from '../constants';
+import type { LandlordType, Paginated, Property, PropertyType, RentalType, VacationKind } from '../types';
+import { cubanProvinces, isVacationKind } from '../constants';
 import { asset } from '../assets';
 
 interface Filters {
@@ -16,7 +16,7 @@ interface Filters {
   type: '' | PropertyType;
   minPrice: string;
   maxPrice: string;
-  rentalType: '' | RentalType;
+  rentalType: '' | RentalType | VacationKind;
   landlordType: '' | LandlordType;
   sort: 'newest' | 'price_asc' | 'price_desc';
 }
@@ -31,6 +31,14 @@ const initialFilters: Filters = {
   landlordType: '',
   sort: 'newest',
 };
+
+const BEACH_WORDS = /playa|beach|\bmar\b|marina|costa|varadero|malec[oó]n|litoral/i;
+const POOL_WORDS = /piscina|pool|alberca/i;
+
+/** Coincidencia por palabras del título/descripción para las rentas vacacionales. */
+function matchesVacation(text: string, kind: VacationKind): boolean {
+  return kind === 'PLAYA' ? BEACH_WORDS.test(text) : POOL_WORDS.test(text);
+}
 
 export function Home() {
   const { user } = useAuth();
@@ -59,6 +67,7 @@ export function Home() {
     };
   }, []);
   const [filters, setFilters] = useState<Filters>(initialFilters);
+  const vacationKind: '' | VacationKind = isVacationKind(filters.rentalType) ? filters.rentalType : '';
   const [items, setItems] = useState<Property[]>(
     () => readCache<Paginated<Property>>(CACHE_KEYS.properties)?.items ?? [],
   );
@@ -177,7 +186,12 @@ export function Home() {
       }
       if (city && !property.city.toLowerCase().includes(city)) return false;
       if (filters.type && property.type !== filters.type) return false;
-      if (filters.rentalType && property.rentalType !== filters.rentalType) return false;
+      if (vacationKind) {
+        if (property.landlordType !== 'VACACIONAL') return false;
+        if (!matchesVacation(`${property.title} ${property.description}`, vacationKind)) return false;
+      } else if (filters.rentalType && property.rentalType !== filters.rentalType) {
+        return false;
+      }
       if (filters.landlordType && property.landlordType !== filters.landlordType) return false;
       if (filters.minPrice && property.price < Number(filters.minPrice)) return false;
       if (filters.maxPrice && property.price > Number(filters.maxPrice)) return false;
@@ -221,7 +235,7 @@ export function Home() {
         type: filters.type || undefined,
         minPrice: filters.minPrice ? Number(filters.minPrice) : undefined,
         maxPrice: filters.maxPrice ? Number(filters.maxPrice) : undefined,
-        rentalType: filters.rentalType || undefined,
+        rentalType: vacationKind ? undefined : filters.rentalType || undefined,
         landlordType: filters.landlordType || undefined,
         sort: filters.sort,
         page,
@@ -231,8 +245,15 @@ export function Home() {
       api<Paginated<Property>>(`/properties${query}`)
         .then((data) => {
           if (!active) return;
+          const vacationFiltered = vacationKind
+            ? data.items.filter(
+                (property) =>
+                  property.landlordType === 'VACACIONAL' &&
+                  matchesVacation(`${property.title} ${property.description}`, vacationKind),
+              )
+            : data.items;
           const ordered = sortProperties(
-            data.items,
+            vacationFiltered,
             filters.sort,
             user?.role === 'INQUILINO',
           );
@@ -266,7 +287,12 @@ export function Home() {
     setPage(1);
   }
 
-  const feedType = filters.landlordType === 'MONEDA_NACIONAL' ? 'MONEDA_NACIONAL' : 'DIVISA';
+  const feedType: LandlordType =
+    filters.landlordType === 'MONEDA_NACIONAL'
+      ? 'MONEDA_NACIONAL'
+      : filters.landlordType === 'VACACIONAL'
+        ? 'VACACIONAL'
+        : 'DIVISA';
 
   return (
     <>
@@ -343,7 +369,7 @@ export function Home() {
         </div>
       </section>
 
-      {user?.role === 'INQUILINO' && <RevolicoFeed landlordType={feedType} />}
+      {!isLandlord && <RevolicoFeed landlordType={feedType} vacationFilter={vacationKind} />}
 
       <section className="container section">
         <div className="section-heading">
@@ -408,6 +434,8 @@ export function Home() {
             <option value="DAILY">Por días</option>
             <option value="MONTHS">Por meses</option>
             <option value="INDEFINITE">Tiempo indefinido</option>
+            <option value="PLAYA">Casa en la Playa</option>
+            <option value="PISCINA">Casa con Piscina</option>
           </select>
           <button
             className={`landlord-chip${filters.landlordType === 'DIVISA' ? ' active' : ''}`}
@@ -422,6 +450,14 @@ export function Home() {
             }
           >
             Arrendador Moneda Nacional
+          </button>
+          <button
+            className={`landlord-chip vacation${filters.landlordType === 'VACACIONAL' ? ' active' : ''}`}
+            onClick={() =>
+              update('landlordType', filters.landlordType === 'VACACIONAL' ? '' : 'VACACIONAL')
+            }
+          >
+            Arrendador Vacacional
           </button>
           <select
             aria-label="Ordenar"

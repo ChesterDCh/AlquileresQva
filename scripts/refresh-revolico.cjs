@@ -10,6 +10,7 @@ const USER_AGENT =
 const feeds = {
   MONEDA_NACIONAL: 'https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-a-cubanos',
   DIVISA: 'https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-a-extranjeros',
+  VACACIONAL: 'https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-vacacional',
 };
 
 function downloadText(url) {
@@ -72,7 +73,7 @@ function parse(html, type) {
 }
 
 const fetchedAt = new Date().toISOString();
-const result = { fetchedAt, snapshotAt: fetchedAt, MONEDA_NACIONAL: [], DIVISA: [] };
+const result = { fetchedAt, snapshotAt: fetchedAt, MONEDA_NACIONAL: [], DIVISA: [], VACACIONAL: [] };
 const publicFeedDir = path.join(root, 'web', 'public', 'revolico');
 
 for (const [type, url] of Object.entries(feeds)) {
@@ -117,10 +118,18 @@ function writeFixture(file, type) {
   };
   const target = path.join(root, 'web', 'src', 'github', 'data', file);
   fs.writeFileSync(target, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  const publicTarget = path.join(publicFeedDir, file === 'feeds.json' ? 'feeds.json' : 'feeds-national.json');
+  const publicTarget = path.join(
+    publicFeedDir,
+    file === 'feeds.json'
+      ? 'feeds.json'
+      : file === 'feeds-national.json'
+        ? 'feeds-national.json'
+        : 'feeds-vacacional.json',
+  );
   fs.writeFileSync(publicTarget, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
 }
 
 writeFixture('feeds.json', 'DIVISA');
 writeFixture('feeds-national.json', 'MONEDA_NACIONAL');
+writeFixture('feeds-vacacional.json', 'VACACIONAL');
 console.log(`Instantánea real actualizada: ${fetchedAt}`);

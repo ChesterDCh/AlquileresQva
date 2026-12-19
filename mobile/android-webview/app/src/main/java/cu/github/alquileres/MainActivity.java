@@ -13,14 +13,11 @@ import android.util.Log;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.AdapterView;
-import android.widget.Button;
-import android.widget.Spinner;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -30,7 +27,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-/** Puente nativo para la versión estática de AlquileresQva servida en localhost:8088. */
+/**
+ * Puente nativo de AlquileresQva. La interfaz queda en la web y encima solo se
+ * muestran los botones flotantes semitransparentes Explorar, Solicitudes,
+ * Publicar y Salir.
+ */
 public class MainActivity extends Activity {
 
     private static final String TAG = "AlquileresQva";
@@ -39,8 +40,6 @@ public class MainActivity extends Activity {
     private static final String PREFS = "alquileresqva_native_events";
 
     private WebView webView;
-    private TextView appTitle;
-    private TextView footer;
     private SharedPreferences prefs;
     private boolean fallbackLoaded;
 
@@ -52,38 +51,34 @@ public class MainActivity extends Activity {
 
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         webView = findViewById(R.id.webView);
-        appTitle = findViewById(R.id.appTitle);
-        footer = findViewById(R.id.footer);
 
         configureWebView();
 
-        findViewById(R.id.navExplore).setOnClickListener(v -> navigate("#/"));
-        findViewById(R.id.navLogin).setOnClickListener(v -> navigate("#/acceso"));
-        findViewById(R.id.navRegister).setOnClickListener(v -> navigate("#/acceso?tab=register"));
-        findViewById(R.id.navRequests).setOnClickListener(v -> navigate("#/panel"));
-
-        findViewById(R.id.btnPublish).setOnClickListener(v -> {
-            navigate("#/panel?tab=publicar");
-            footer.setText("Publicar propiedad: inicia sesión como arrendador");
+        // Cada toque actualiza el contenido (GitHub + Revolico) y luego navega.
+        findViewById(R.id.navExplore).setOnClickListener(v -> {
+            refreshContent();
+            navigate("#/");
         });
-        findViewById(R.id.btnExit).setOnClickListener(v -> finish());
-
-        Spinner currencySpinner = findViewById(R.id.currencySpinner);
-        currencySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String currency = parent.getItemAtPosition(position).toString();
-                webView.evaluateJavascript(
-                        "window.alquileresqvaCurrency=" + JSONObject.quote(currency) + ";", null);
-                footer.setText("Divisa nativa seleccionada: " + currency);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
+        findViewById(R.id.navRequests).setOnClickListener(v -> {
+            refreshContent();
+            navigate("#/panel");
+        });
+        findViewById(R.id.btnPublish).setOnClickListener(v -> {
+            refreshContent();
+            navigate("#/panel?tab=publicar");
+        });
+        findViewById(R.id.btnExit).setOnClickListener(v -> {
+            refreshContent();
+            finish();
         });
 
         webView.loadUrl(BASE_URL);
+    }
+
+    /** Pide a la web que vuelva a descargar el índice y los anuncios. */
+    private void refreshContent() {
+        webView.evaluateJavascript(
+                "window.AlquileresQvaRefresh && window.AlquileresQvaRefresh();", null);
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
@@ -98,7 +93,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.4");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setAllowUniversalAccessFromFileURLs(true);
         }
@@ -117,6 +112,19 @@ public class MainActivity extends Activity {
                 return handleUrl(url);
             }
 
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                // El servidor local no está disponible: se abre el sitio guardado en la APK.
+                if (request.isForMainFrame()
+                        && !fallbackLoaded
+                        && request.getUrl().toString().startsWith(BASE_URL)) {
+                    fallbackLoaded = true;
+                    view.loadUrl(FALLBACK_URL);
+                    return;
+                }
+                super.onReceivedError(view, request, error);
+            }
+
             @SuppressWarnings("deprecation")
             @Override
             public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
@@ -124,7 +132,6 @@ public class MainActivity extends Activity {
                 if (!fallbackLoaded && failingUrl != null && failingUrl.startsWith(BASE_URL)) {
                     fallbackLoaded = true;
                     view.loadUrl(FALLBACK_URL);
-                    footer.setText("Modo local: servidor 8088 no disponible");
                     return;
                 }
                 super.onReceivedError(view, errorCode, description, failingUrl);
@@ -136,15 +143,11 @@ public class MainActivity extends Activity {
                 view.evaluateJavascript("document.body.classList.add('android-app');", null);
                 injectFeed(view, "revolico/feeds.json");
                 injectFeed(view, "revolico/feeds-national.json");
+                injectFeed(view, "revolico/feeds-vacacional.json");
                 super.onPageFinished(view, url);
             }
         });
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onReceivedTitle(WebView view, String title) {
-                if (title != null && !title.isEmpty()) appTitle.setText(title);
-            }
-        });
+        webView.setWebChromeClient(new WebChromeClient());
     }
 
     private void injectFeed(WebView view, String assetName) {
@@ -208,15 +211,14 @@ public class MainActivity extends Activity {
             prefs.edit().putString("last_ui_event", payload).apply();
             runOnUiThread(() -> {
                 // Cada pulsación actualiza en segundo plano el índice y los feeds de Revolico.
-                webView.evaluateJavascript(
-                        "window.AlquileresQvaRefresh && window.AlquileresQvaRefresh();", null);
+                refreshContent();
                 try {
                     JSONObject event = new JSONObject(payload);
                     String label = event.optString("text");
                     if (label.isEmpty()) label = event.optString("value");
-                    if (!label.isEmpty()) footer.setText(label);
+                    if (!label.isEmpty()) Log.d(TAG, "evento: " + label);
                 } catch (Exception ignored) {
-                    footer.setText("Evento nativo capturado");
+                    Log.d(TAG, "evento nativo capturado");
                 }
             });
         }
@@ -225,15 +227,6 @@ public class MainActivity extends Activity {
         public void onPageChange(String route) {
             Log.d(TAG, "route: " + route);
             prefs.edit().putString("last_route", route).apply();
-            runOnUiThread(() -> {
-                String title = "AlquileresQva";
-                if (route.contains("/panel")) title = "Panel de arrendador";
-                else if (route.contains("/admin")) title = "Administración";
-                else if (route.contains("/acceso")) title = "Acceder";
-                else if (route.contains("/recuperar")) title = "Recuperar cuenta";
-                else if (route.contains("/soporte")) title = "Soporte";
-                appTitle.setText(title);
-            });
         }
 
         @JavascriptInterface

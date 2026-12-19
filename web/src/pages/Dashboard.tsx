@@ -67,7 +67,7 @@ const emptyPropertyForm = {
   description: '',
   type: 'APARTMENT' as 'APARTMENT' | 'HOUSE',
   rentalType: 'MONTHS' as 'MONTHS' | 'HOURLY' | 'DAILY' | 'INDEFINITE',
-  landlordType: 'DIVISA' as 'DIVISA' | 'MONEDA_NACIONAL',
+  landlordType: 'DIVISA' as 'DIVISA' | 'MONEDA_NACIONAL' | 'VACACIONAL',
   currency: 'CUP' as Currency,
   price: '',
   city: '',
@@ -621,6 +621,7 @@ export function Dashboard() {
               >
                 <option value="DIVISA">Arrendador Divisa</option>
                 <option value="MONEDA_NACIONAL">Arrendador Moneda Nacional</option>
+                <option value="VACACIONAL">Arrendador Vacacional</option>
               </select>
             </label>
             <label>

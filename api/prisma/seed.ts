@@ -64,8 +64,35 @@ async function main() {
     },
   });
 
-  const gestorPassword = await bcrypt.hash('Corredor27*', 10);
+  // Arrendador vacacional: casas en la playa o con piscina.
   await prisma.user.upsert({
+    where: { id: 'user-vacation' },
+    update: {
+      password,
+      name: 'Arrendador Vacacional',
+      email: 'vacacional@demo.com',
+      nick: 'vacacional',
+      role: 'ARRENDADOR',
+      landlordType: 'VACACIONAL',
+      phone: '55 2468 1357',
+      phoneNormalized: '5524681357',
+      identityCard: '45678901234',
+    },
+    create: {
+      id: 'user-vacation',
+      name: 'Arrendador Vacacional',
+      email: 'vacacional@demo.com',
+      nick: 'vacacional',
+      role: 'ARRENDADOR',
+      landlordType: 'VACACIONAL',
+      password,
+      phone: '55 2468 1357',
+      phoneNormalized: '5524681357',
+      identityCard: '45678901234',
+    },
+  });
+
+  const gestorPassword = await bcrypt.hash('Corredor27*', 10);  await prisma.user.upsert({
     where: { id: 'user-gestor' },
     update: {
       password: gestorPassword,
@@ -90,7 +117,7 @@ async function main() {
     },
   });
 
-  console.log('✅ Base de datos lista: 3 usuarios demo, sin publicaciones.');
+  console.log('✅ Base de datos lista: 4 usuarios demo, sin publicaciones.');
 }
 
 main()

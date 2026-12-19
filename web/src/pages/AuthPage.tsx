@@ -438,6 +438,7 @@ export function AuthPage() {
                   >
                     <option value="DIVISA">Arrendador Divisa</option>
                     <option value="MONEDA_NACIONAL">Arrendador Nacional</option>
+                    <option value="VACACIONAL">Arrendador Vacacional</option>
                   </select>
                 </label>
               )}

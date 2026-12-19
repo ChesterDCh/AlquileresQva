@@ -15,6 +15,9 @@ web/deploy/
 web/dist/
 mobile/android-webview/app/build/
 mobile/android-webview/local.properties
+mobile/android-webview/app/local.properties
+mobile/android-webview/app/.gradle/
+mobile/android-webview/app/.idea/
 *.apk
 *.zip
 *.keystore

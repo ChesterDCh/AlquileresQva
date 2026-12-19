@@ -6,6 +6,7 @@
 import overviewFixture from './data/admin-overview.json';
 import feedFixture from './data/feeds.json';
 import feedNationalFixture from './data/feeds-national.json';
+import feedVacationFixture from './data/feeds-vacacional.json';
 import recoveryFixture from './data/recovery-me.json';
 
 const isGitHub = import.meta.env.VITE_GITHUB === 'true';
@@ -48,6 +49,7 @@ let receivedApplications: Dict[] = [];
 const feedsByType: Record<string, Dict> = {
   DIVISA: clone(feedFixture),
   MONEDA_NACIONAL: clone(feedNationalFixture),
+  VACACIONAL: clone(feedVacationFixture),
 };
 let recovery: Dict | null = clone((recoveryFixture as Dict).recovery || null);
 
@@ -819,13 +821,20 @@ export function installGitHubMock(): void {
   const feedFiles: Record<string, string> = {
     DIVISA: './revolico/feeds.json',
     MONEDA_NACIONAL: './revolico/feeds-national.json',
+    VACACIONAL: './revolico/feeds-vacacional.json',
   };
+
+  // Dentro de la APK el sitio se abre desde file://: se leen los anuncios nuevos del enlace de GitHub.
+  const feedUrl = (url: string) =>
+    window.location.protocol === 'file:'
+      ? `https://chesterdch.github.io/AlquileresQva/${url.replace(/^\.\//, '')}`
+      : url;
 
   const refreshFeeds = async () => {
     await Promise.all(
       Object.entries(feedFiles).map(async ([type, url]) => {
         try {
-          const response = await nativeFetch(url, { cache: 'no-store' });
+          const response = await nativeFetch(feedUrl(url), { cache: 'no-store' });
           if (!response.ok) return;
           const payload = (await response.json()) as Dict;
           if (!Array.isArray(payload.items) || payload.items.length === 0) return;

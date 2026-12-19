@@ -15,3 +15,13 @@ export const cubanProvinces = [
   'Santiago de Cuba',
   'Villa Clara',
 ];
+
+/** Tipos de renta vacacional que se pueden filtrar en el feed de Revolico. */
+export const vacationKinds = [
+  { value: 'PLAYA', label: 'Casa en la Playa' },
+  { value: 'PISCINA', label: 'Casa con Piscina' },
+] as const;
+
+export function isVacationKind(value: string): value is (typeof vacationKinds)[number]['value'] {
+  return vacationKinds.some((kind) => kind.value === value);
+}

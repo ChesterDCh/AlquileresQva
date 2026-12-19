@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+﻿import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -6,7 +6,7 @@ import { wrap } from '../lib/http';
 
 const router = Router();
 
-type FeedType = 'MONEDA_NACIONAL' | 'DIVISA';
+type FeedType = 'MONEDA_NACIONAL' | 'DIVISA' | 'VACACIONAL';
 
 interface FeedAd {
   id: string;
@@ -16,6 +16,10 @@ interface FeedAd {
   location: string;
   phone: string;
   imageUrl: string | null;
+  /** Renta vacacional (playa o piscina): se avisa en el detalle del anuncio. */
+  vacation?: boolean;
+  beach?: boolean;
+  pool?: boolean;
 }
 
 interface FeedResponse {
@@ -36,7 +40,19 @@ const feedConfig: Record<FeedType, { url: string; label: string }> = {
     url: 'https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-a-extranjeros',
     label: 'Alquiler a Extranjeros',
   },
+  VACACIONAL: {
+    url: 'https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-vacacional',
+    label: 'Alquiler Vacacional',
+  },
 };
+
+/** Palabras que clasifican una renta vacacional como casa en la playa o con piscina. */
+const BEACH_WORDS = /playa|beach|\bmar\b|marina|costa|varadero|malec[oó]n|litoral/i;
+const POOL_WORDS = /piscina|pool|alberca/i;
+
+function vacationFlags(title: string): Pick<FeedAd, 'beach' | 'pool'> {
+  return { beach: BEACH_WORDS.test(title), pool: POOL_WORDS.test(title) };
+}
 
 const MAX_ITEMS = 24;
 const cache = new Map<FeedType, FeedResponse>();
@@ -61,7 +77,10 @@ async function readSnapshot(type: FeedType): Promise<FeedResponse | null> {
     fetchedAt: parsed.fetchedAt || parsed.snapshotAt || new Date().toISOString(),
     snapshotAt: parsed.snapshotAt || parsed.fetchedAt,
     live: true,
-    items: items.slice(0, MAX_ITEMS),
+    items: items.slice(0, MAX_ITEMS).map((item) => ({
+      ...item,
+      ...(type === 'VACACIONAL' ? { vacation: true, ...vacationFlags(item.title) } : {}),
+    })),
   };
 }
 
@@ -90,9 +109,10 @@ function parseNextData(html: string, type: FeedType): FeedAd[] {
         phoneInfo?.type === 'CELLPHONE'
           ? `${phoneInfo.prefix || ''}${phoneInfo.number || ''}`
           : '';
+      const title = String(ad.title || '').trim();
       return {
         id: String(ad.id),
-        title: String(ad.title || '').trim(),
+        title,
         price: Number(ad.price),
         currency: String(ad.currency || ''),
         location: [municipality(ad.municipalityId), province(ad.provinceId)]
@@ -100,6 +120,7 @@ function parseNextData(html: string, type: FeedType): FeedAd[] {
           .join(', '),
         phone,
         imageUrl: ad.mainImage?.gcsKey ? `./revolico/${type}/${String(ad.id)}.jpg` : null,
+        ...(type === 'VACACIONAL' ? { vacation: true, ...vacationFlags(title) } : {}),
       } satisfies FeedAd;
     })
     .filter((ad) => ad.title && Number.isFinite(ad.price) && ad.price > 0 && ad.phone)
@@ -159,7 +180,7 @@ async function getFeed(type: FeedType): Promise<FeedResponse> {
 router.get(
   '/revolico',
   wrap(async (req, res) => {
-    const parsed = z.enum(['MONEDA_NACIONAL', 'DIVISA']).safeParse(req.query.landlordType);
+    const parsed = z.enum(['MONEDA_NACIONAL', 'DIVISA', 'VACACIONAL']).safeParse(req.query.landlordType);
     const type: FeedType = parsed.success ? parsed.data : 'DIVISA';
     res.json(await getFeed(type));
   }),
