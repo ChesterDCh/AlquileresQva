@@ -9,6 +9,7 @@ const USER_AGENT =
 const feeds = {
   MONEDA_NACIONAL: 'https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-a-cubanos',
   DIVISA: 'https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-a-extranjeros',
+  VACACIONAL: 'https://www.revolico.com/search?category=inmobiliaria&subcategory=inmobiliaria-alquiler-vacacional',
 };
 
 async function fetchText(url) {
@@ -111,7 +112,8 @@ async function main() {
       live: true,
       items,
     };
-    const file = type === 'DIVISA' ? 'feeds.json' : 'feeds-national.json';
+    const file =
+      type === 'DIVISA' ? 'feeds.json' : type === 'MONEDA_NACIONAL' ? 'feeds-national.json' : 'feeds-vacacional.json';
     fs.writeFileSync(path.join(baseDir, file), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
     console.log(`${type}: ${items.length} anuncios, ${downloaded} imágenes guardadas`);
   }
