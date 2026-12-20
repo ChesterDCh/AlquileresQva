@@ -1,6 +1,14 @@
 {
-  "updatedAt": "2026-12-20T21:00:00.000Z",
+  "updatedAt": "2026-12-20T22:30:00.000Z",
   "items": [
+    {
+      "id": "web-1.14.0-perfil-destacados",
+      "title": "Nueva versión de AlquileresQva",
+      "summary": "Perfil con nombre, nick y foto; anuncios destacados de los 3 tipos en el carrusel de Revolico.",
+      "createdAt": "2026-12-20T22:30:00.000Z",
+      "kind": "WEB",
+      "url": "https://chesterdch.github.io/AlquileresQva/"
+    },
     {
       "id": "web-1.13.0-barra-inferior",
       "title": "Nueva versión de AlquileresQva",
