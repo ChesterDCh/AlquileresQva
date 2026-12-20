@@ -209,6 +209,7 @@ function userFromProfile(profile: Dict | null): Dict | null {
     phone: profile.phone || '',
     identityCard: profile.identityCard || null,
     identityDocumentUrl: profile.identityDocumentUrl || null,
+    avatarUrl: profile.avatarUrl || null,
     whatsappPhone: profile.whatsappPhone || null,
     whatsappAlerts: Boolean(profile.whatsappAlerts),
     residentNational: Boolean(profile.residentNational),
@@ -348,6 +349,7 @@ function handleApi(urlString: string, init?: RequestInit): Response {
       nick: body.nick || null,
       phone: body.phone || '',
       identityCard: body.identityCard || null,
+      avatarUrl: null,
       role: body.role || 'INQUILINO',
       landlordType: body.landlordType || null,
       whatsappPhone: body.phone || null,
@@ -383,6 +385,10 @@ function handleApi(urlString: string, init?: RequestInit): Response {
   }
 
   if (path === '/uploads/identity' && method === 'POST') {
+    return json({ url: String(body.dataUrl || '') });
+  }
+
+  if (path === '/uploads/avatar' && method === 'POST') {
     return json({ url: String(body.dataUrl || '') });
   }
 

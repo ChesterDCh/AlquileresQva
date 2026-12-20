@@ -19,6 +19,7 @@ model User {
   phoneNormalized     String?        @unique
   identityCard        String?        @unique // Carnet de identidad (11 dígitos)
   identityDocumentUrl String? // Foto del carnet o pasaporte
+  avatarUrl           String? // Foto de perfil del usuario
   oauthProvider       String? // google | apple | facebook
   oauthProviderId     String? // ID del perfil en el proveedor
   location            String? // Ubicación informada por el proveedor (si la hay)

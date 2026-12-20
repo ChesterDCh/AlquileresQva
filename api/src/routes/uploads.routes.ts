@@ -25,9 +25,9 @@ const uploadSchema = z.object({
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
-router.post(
-  '/identity',
-  wrap(async (req, res) => {
+/** Guarda una imagen enviada como data URL y devuelve su URL pública. */
+function imageUploadHandler(prefix: string) {
+  return wrap(async (req, res) => {
     const { dataUrl } = uploadSchema.parse(req.body);
     const match = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(dataUrl);
 
@@ -45,15 +45,19 @@ router.post(
       return;
     }
 
-    const name = `${randomUUID()}.${extension}`;
+    const name = `${prefix}-${randomUUID()}.${extension}`;
     fs.writeFileSync(path.join(uploadDir, name), buffer);
 
     const publicBase = (
       process.env.PUBLIC_API_URL || `${req.protocol}://${req.get('host')}`
     ).replace(/\/$/, '');
     res.status(201).json({ url: `${publicBase}/uploads/${name}` });
-  }),
-);
+  });
+}
+
+// Foto del carnet/pasaporte y foto de perfil del usuario.
+router.post('/identity', imageUploadHandler('identity'));
+router.post('/avatar', imageUploadHandler('avatar'));
 
 const propertyImageSchema = z.object({
   images: z.array(z.string().min(100)).min(1).max(5, 'Máximo 5 imágenes'),

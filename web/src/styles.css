@@ -137,11 +137,18 @@ img { max-width: 100%; display: block; }
 .icon-link { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--muted); }
 .icon-link:hover { background: var(--teal-50); color: var(--teal-700); }
 .user-pill {
-  display: inline-grid; place-items: center;
-  min-width: 36px; height: 36px; padding-inline: 11px;
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 36px; padding: 3px 12px 3px 4px;
   border-radius: 999px; background: var(--teal-100); color: var(--teal-900);
   font-weight: 700; font-size: .85rem;
 }
+.user-pill:hover { color: var(--teal-700); }
+.user-pill-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; display: block; }
+.user-pill-initial {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--teal-700); color: white; font-size: .8rem; font-weight: 800;
+}
+.user-pill-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site-footer { background: var(--teal-950); color: #cfe3dd; padding-top: 44px; }
 .footer-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 32px; }
 .footer-group { display: flex; flex-direction: column; gap: 10px; }
@@ -1258,3 +1265,29 @@ body.android-app .revolico-track {
 body.android-app .revolico-card {
   scroll-snap-align: start;
 }
+
+/* ---------- Perfil del usuario ---------- */
+.profile-panel { margin-bottom: 22px; }
+.profile-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 18px 0 8px; }
+.profile-avatar {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  overflow: hidden; flex: 0 0 auto;
+  background: var(--teal-100); color: var(--teal-800);
+  font-family: var(--font-head); font-size: 1.5rem; font-weight: 800;
+}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-upload { flex: 1 1 240px; margin: 0 !important; }
+.profile-form { margin-top: 8px; }
+
+/* ---------- Anuncios destacados de Revolico ---------- */
+.revolico-card.featured-card {
+  border-color: #d4a017;
+  box-shadow: 0 0 0 1px rgba(212, 160, 23, .18), var(--shadow-sm);
+}
+.revolico-featured-badge {
+  display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+  padding: 3px 9px; border-radius: 999px;
+  background: #fdf6e3; color: #9a6b00; border: 1px solid #e6c15a;
+  font-size: .7rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase;
+}
+.revolico-body h3.revolico-featured-title { color: #b8860b; }

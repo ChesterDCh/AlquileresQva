@@ -12,7 +12,6 @@ const emptyForm = {
   password: '',
   phone: '',
   identityCard: '',
-  residentNational: false,
   role: 'INQUILINO' as UserRole,
   landlordType: 'DIVISA' as LandlordType,
 };
@@ -39,7 +38,6 @@ export function AuthPage() {
   const [oauthEnabled, setOauthEnabled] = useState<Record<string, boolean>>({});
 
   const requestedNext = searchParams.get('next') || '/';
-  const invertAuthColors = isRegister && form.residentNational;
 
   useEffect(() => {
     setIsRegister(searchParams.get('mode') === 'register');
@@ -121,10 +119,6 @@ export function AuthPage() {
         setIdentityError('El carnet debe tener 11 números.');
         problems.push('El carnet de identidad debe tener 11 números.');
       }
-      if (!identityDocumentUrl) {
-        setDocumentError('Sube una foto de tu carnet de identidad o pasaporte.');
-        problems.push('Confirma tu identidad subiendo una foto del carnet o pasaporte.');
-      }
       if (problems.length > 0) {
         setError(problems[0]);
         return;
@@ -144,7 +138,6 @@ export function AuthPage() {
           identityDocumentUrl,
           role: form.role,
           landlordType: form.landlordType,
-          residentNational: form.residentNational,
         });
       } else {
         const loggedUser = await login(form.email, form.password);
@@ -284,7 +277,7 @@ export function AuthPage() {
   }
 
   return (
-    <div className={`auth-page${invertAuthColors ? ' auth-resident' : ''}`}>
+    <div className="auth-page">
       <div className="auth-card">
         <div className="auth-tabs">
           <button
@@ -344,7 +337,7 @@ export function AuthPage() {
               <input
                 value={form.nick}
                 onChange={(e) => setForm({ ...form, nick: e.target.value })}
-                placeholder="Ej. yesterman"
+                placeholder="Ej. Chester"
               />
             </label>
           )}
@@ -444,7 +437,7 @@ export function AuthPage() {
               )}
 
               <div className="identity-upload">
-                <span className="field-label">Foto del carnet o pasaporte *</span>
+                <span className="field-label">Foto del carnet o pasaporte (opcional)</span>
                 <label className={`upload-box${documentError ? ' input-error' : ''}`}>
                   <Camera size={18} />
                   <span>
@@ -470,15 +463,6 @@ export function AuthPage() {
                 )}
                 {documentError && <small className="field-error">{documentError}</small>}
               </div>
-
-              <label className="auth-check">
-                <input
-                  type="checkbox"
-                  checked={form.residentNational}
-                  onChange={(e) => setForm({ ...form, residentNational: e.target.checked })}
-                />
-                <span>Soy residente nacional</span>
-              </label>
             </>
           )}
 

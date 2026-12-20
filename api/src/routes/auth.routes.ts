@@ -27,7 +27,9 @@ const registerSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{11}$/, 'El carnet de identidad debe tener 11 números'),
-  identityDocumentUrl: z.string().url('Sube una foto de tu carnet de identidad o pasaporte'),
+  identityDocumentUrl: optionalText(
+    z.string().url('La foto del carnet debe ser una URL válida'),
+  ),
   role: z.enum(['ARRENDADOR', 'INQUILINO']).default('INQUILINO'),
   landlordType: z.enum(['DIVISA', 'MONEDA_NACIONAL', 'VACACIONAL']).optional(),
   whatsappPhone: optionalText(z.string().trim().max(30)),
@@ -51,10 +53,15 @@ const identitySchema = z.object({
     .string()
     .trim()
     .regex(/^\d{11}$/, 'El carnet de identidad debe tener 11 números'),
-  identityDocumentUrl: z.string().url('Sube una foto de tu carnet de identidad o pasaporte'),
+  identityDocumentUrl: optionalText(
+    z.string().url('La foto del carnet debe ser una URL válida'),
+  ),
 });
 
 const preferencesSchema = z.object({
+  name: z.string().trim().min(2, 'Escribe tu nombre').max(60).optional(),
+  nick: optionalText(z.string().trim().min(2, 'El nick es muy corto').max(30)),
+  avatarUrl: optionalText(z.string().url('La foto de perfil debe ser una URL válida')),
   phone: z.string().trim().min(8).max(30).optional(),
   whatsappPhone: optionalText(z.string().trim().max(30)),
   whatsappAlerts: z.boolean().optional(),
@@ -75,6 +82,7 @@ export function publicUser(user: {
   phone?: string | null;
   identityCard?: string | null;
   identityDocumentUrl?: string | null;
+  avatarUrl?: string | null;
   oauthProvider?: string | null;
   location?: string | null;
   whatsappPhone?: string | null;
@@ -92,6 +100,7 @@ export function publicUser(user: {
     phone: user.phone ?? null,
     identityCard: user.identityCard ?? null,
     identityDocumentUrl: user.identityDocumentUrl ?? null,
+    avatarUrl: user.avatarUrl ?? null,
     oauthProvider: user.oauthProvider ?? null,
     location: user.location ?? null,
     whatsappPhone: user.whatsappPhone ?? null,
@@ -219,6 +228,7 @@ router.get(
         phone: true,
         identityCard: true,
         identityDocumentUrl: true,
+        avatarUrl: true,
         oauthProvider: true,
         location: true,
         whatsappPhone: true,
@@ -243,10 +253,25 @@ router.patch(
   wrap(async (req, res) => {
     const id = (req as AuthedRequest).user!.id;
     const data = preferencesSchema.parse(req.body);
+    const nick = data.nick ? handle(data.nick) : null;
+
+    if (nick) {
+      const duplicateNick = await prisma.user.findFirst({
+        where: { nick, NOT: { id } },
+        select: { id: true },
+      });
+      if (duplicateNick) {
+        res.status(409).json({ error: 'Ese nick ya está en uso' });
+        return;
+      }
+    }
 
     const updated = await prisma.user.update({
       where: { id },
       data: {
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.nick !== undefined ? { nick } : {}),
+        ...(data.avatarUrl !== undefined ? { avatarUrl: data.avatarUrl || null } : {}),
         ...(data.phone !== undefined
           ? { phone: data.phone, phoneNormalized: digits(data.phone) }
           : {}),

@@ -16,7 +16,7 @@ export function Header() {
     <header className="site-header">
       <div className="apk-marquee" role="status">
         <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer">
-          📲 Descarga AlquileresQva 1.6 para Android · barra inferior con iconos y avisos de nuevas publicaciones
+          📲 Descarga AlquileresQva 1.7 para Android · perfil con foto, anuncios destacados y avisos
         </a>
       </div>
       <div className="container header-inner">
@@ -65,9 +65,18 @@ export function Header() {
                   <BellRing size={15} /> ya puedes crear una nueva contraseña
                 </button>
               )}
-              <span className="user-pill" title={user.email || user.phone}>
-                {user.name.split(' ')[0]}
-              </span>
+              <Link
+                to="/panel?tab=perfil"
+                className="user-pill"
+                title={`${user.name}${user.nick ? ` (@${user.nick})` : ''} · Editar perfil`}
+              >
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="" className="user-pill-avatar" />
+                ) : (
+                  <span className="user-pill-initial">{user.name.charAt(0).toUpperCase()}</span>
+                )}
+                <span className="user-pill-name">{user.name.split(' ')[0]}</span>
+              </Link>
               <button
                 className="btn btn-ghost btn-sm"
                 onClick={() => {

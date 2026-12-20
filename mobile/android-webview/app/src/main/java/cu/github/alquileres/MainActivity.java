@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -45,10 +46,12 @@ public class MainActivity extends Activity {
     private static final String PREFS = "alquileresqva_native_events";
     private static final String CHANNEL_ID = "alquileresqva_publicaciones";
     private static final int NOTIFICATION_PERMISSION = 41;
+    private static final int FILE_CHOOSER_REQUEST = 42;
 
     private WebView webView;
     private SharedPreferences prefs;
     private TextView accountButton;
+    private ValueCallback<Uri[]> filePathCallback;
     private boolean fallbackLoaded;
     private boolean loggedIn;
 
@@ -180,7 +183,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.6");
+        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.7");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setAllowUniversalAccessFromFileURLs(true);
         }
@@ -233,7 +236,60 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
             }
         });
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(
+                    WebView view,
+                    ValueCallback<Uri[]> callback,
+                    FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("image/*");
+                try {
+                    startActivityForResult(
+                            Intent.createChooser(intent, "Selecciona una foto"),
+                            FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (ActivityNotFoundException error) {
+                    filePathCallback = null;
+                    Toast.makeText(
+                            MainActivity.this,
+                            "No hay una app instalada para elegir fotos.",
+                            Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
+        });
+    }
+
+    /** Devuelve a la web la foto elegida en el selector del sistema. */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != FILE_CHOOSER_REQUEST) {
+            super.onActivityResult(requestCode, resultCode, data);
+            return;
+        }
+        if (filePathCallback == null) return;
+
+        Uri[] results = null;
+        if (resultCode == Activity.RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                int count = data.getClipData().getItemCount();
+                results = new Uri[count];
+                for (int index = 0; index < count; index++) {
+                    results[index] = data.getClipData().getItemAt(index).getUri();
+                }
+            } else if (data.getData() != null) {
+                results = new Uri[] {data.getData()};
+            }
+        }
+        filePathCallback.onReceiveValue(results);
+        filePathCallback = null;
     }
 
     private void injectFeed(WebView view, String assetName) {

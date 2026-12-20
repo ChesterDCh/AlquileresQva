@@ -36,7 +36,7 @@ export function Footer() {
       </div>
       <div className="apk-marquee apk-marquee-footer" role="status">
         <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer">
-          📲 Descarga la app AlquileresQva 1.6 · Explorar, Solicitudes, Publicar, Avisos y Entrar/Salir
+          📲 Descarga la app AlquileresQva 1.7 · Perfil, anuncios destacados y avisos de publicaciones
         </a>
       </div>
       <div className="container footer-bottom">

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Bell, CalendarDays, Check, CheckCircle2, Clock, Filter, Heart, ImagePlus, ListChecks, Pencil, PlusCircle, Trash2, Wrench, X, XCircle } from 'lucide-react';
+import { Bell, CalendarDays, Camera, Check, CheckCircle2, Clock, Filter, Heart, ImagePlus, ListChecks, Pencil, PlusCircle, Trash2, UserRound, Wrench, X, XCircle } from 'lucide-react';
 import { api, apiWithToken, buildQuery, getChallengeToken } from '../api';
 import { fetchPublicationNotices } from '../lib/publicationNotices';
 import { useAuth } from '../auth';
@@ -9,9 +9,10 @@ import { formatDate, formatPrice, landlordTypeLabel, rentalTypeLabel, statusLabe
 import type { Application, Currency, Property, PublicationNotice } from '../types';
 import { cubanProvinces } from '../constants';
 
-type Tab = 'propiedades' | 'publicar' | 'recibidas' | 'mias' | 'favoritos' | 'incidencias' | 'notificaciones';
+type Tab = 'propiedades' | 'publicar' | 'recibidas' | 'mias' | 'favoritos' | 'incidencias' | 'notificaciones' | 'perfil';
 const tabs: { key: Tab; label: string; icon: ReactNode }[] = [
   { key: 'notificaciones', label: 'Notificaciones', icon: <Bell size={16} /> },
+  { key: 'perfil', label: 'Mi perfil', icon: <UserRound size={16} /> },
   { key: 'propiedades', label: 'Mis propiedades', icon: <ListChecks size={16} /> },
   { key: 'publicar', label: 'Publicar', icon: <PlusCircle size={16} /> },
   { key: 'recibidas', label: 'Solicitudes recibidas', icon: <CheckCircle2 size={16} /> },
@@ -107,6 +108,9 @@ export function Dashboard() {
   const [incidents, setIncidents] = useState<WorkOrder[]>([]);
   const [notifications, setNotifications] = useState<Application[]>([]);
   const [publicationNotices, setPublicationNotices] = useState<PublicationNotice[]>([]);
+  const [profileForm, setProfileForm] = useState({ name: '', nick: '', avatarUrl: '' });
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [incidentForm, setIncidentForm] = useState({
     propertyId: '',
     title: '',
@@ -119,10 +123,13 @@ export function Dashboard() {
   const recoveryRestricted = Boolean(recovery?.pending || recovery?.reviewed);
   const canRecoverDelete = Boolean(recovery?.canDelete && getChallengeToken());
   const visibleTabs = recoveryRestricted
-    ? tabs.filter((item) => item.key === 'propiedades' || item.key === 'recibidas')
+    ? tabs.filter(
+        (item) => item.key === 'propiedades' || item.key === 'recibidas' || item.key === 'perfil',
+      )
     : tabs.filter(
         (item) =>
           item.key === 'notificaciones' ||
+          item.key === 'perfil' ||
           isArrendador ||
           item.key === 'mias' ||
           item.key === 'favoritos' ||
@@ -149,6 +156,15 @@ export function Dashboard() {
       setForm((prev) => ({ ...prev, landlordType: user.landlordType as typeof prev.landlordType }));
     }
   }, [user?.id, user?.landlordType]);
+
+  useEffect(() => {
+    if (!user) return;
+    setProfileForm({
+      name: user.name || '',
+      nick: user.nick || '',
+      avatarUrl: user.avatarUrl || '',
+    });
+  }, [user?.id, user?.name, user?.nick, user?.avatarUrl]);
 
   function changeTab(next: Tab) {
     setSearchParams({ tab: next });
@@ -431,6 +447,57 @@ export function Dashboard() {
     }
   }
 
+  async function uploadAvatar(file: File) {
+    setError('');
+    setNotice('');
+    if (!file.type.startsWith('image/')) {
+      setError('Selecciona una foto JPG, PNG o WebP.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError('La foto debe pesar menos de 8 MB.');
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('No se pudo leer la foto.'));
+        reader.readAsDataURL(file);
+      });
+      const data = await api<{ url: string }>('/uploads/avatar', {
+        method: 'POST',
+        body: JSON.stringify({ dataUrl, fileName: file.name }),
+      });
+      setProfileForm((current) => ({ ...current, avatarUrl: data.url }));
+      setNotice('Foto lista. Pulsa Guardar perfil para aplicarla.');
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
+  async function saveProfile(event: FormEvent) {
+    event.preventDefault();
+    setSavingProfile(true);
+    setError('');
+    setNotice('');
+    try {
+      await updatePreferences({
+        name: profileForm.name,
+        nick: profileForm.nick,
+        avatarUrl: profileForm.avatarUrl,
+      });
+      setNotice('Perfil actualizado.');
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
   async function reportIncident(event: FormEvent) {
     event.preventDefault();
     setReportingIncident(true);
@@ -657,6 +724,61 @@ export function Dashboard() {
           ) : (
             <p className="muted">No hay novedades por ahora.</p>
           )}
+        </div>
+      )}
+
+      {tab === 'perfil' && (
+        <div className="panel-card profile-panel">
+          <h2>Mi perfil</h2>
+          <p className="muted">
+            Tu nombre, nick y foto aparecen junto al botón Salir de la cuenta. Todos los campos
+            son opcionales.
+          </p>
+          <div className="profile-head">
+            <span className="profile-avatar">
+              {profileForm.avatarUrl ? (
+                <img src={profileForm.avatarUrl} alt="Foto de perfil" />
+              ) : (
+                (profileForm.name || 'A').charAt(0).toUpperCase()
+              )}
+            </span>
+            <label className="upload-box profile-upload">
+              <Camera size={16} />
+              <span>{uploadingAvatar ? 'Subiendo foto…' : 'Agregar foto de perfil (opcional)'}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void uploadAvatar(file);
+                }}
+              />
+            </label>
+          </div>
+          <form className="publish-form profile-form" onSubmit={saveProfile}>
+            <label>
+              <span>Nombre de perfil</span>
+              <input
+                value={profileForm.name}
+                onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                placeholder="Tu nombre"
+              />
+            </label>
+            <label>
+              <span>Nick</span>
+              <input
+                value={profileForm.nick}
+                onChange={(e) => setProfileForm({ ...profileForm, nick: e.target.value })}
+                placeholder="Ej. Chester"
+              />
+            </label>
+            <div className="form-actions full">
+              <button className="btn btn-primary btn-sm" disabled={savingProfile || uploadingAvatar}>
+                {savingProfile ? 'Guardando…' : 'Guardar perfil'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

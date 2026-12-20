@@ -287,12 +287,8 @@ export function Home() {
     setPage(1);
   }
 
-  const feedType: LandlordType =
-    filters.landlordType === 'MONEDA_NACIONAL'
-      ? 'MONEDA_NACIONAL'
-      : filters.landlordType === 'VACACIONAL'
-        ? 'VACACIONAL'
-        : 'DIVISA';
+  // Sin filtro (Todos los arrendadores) el carrusel muestra los tres tipos.
+  const feedType: LandlordType | '' = filters.landlordType;
 
   return (
     <>

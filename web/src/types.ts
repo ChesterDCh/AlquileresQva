@@ -28,6 +28,7 @@ export interface User {
   phone: string;
   identityCard?: string | null;
   identityDocumentUrl?: string | null;
+  avatarUrl?: string | null;
   oauthProvider?: string | null;
   location?: string | null;
   whatsappPhone?: string | null;

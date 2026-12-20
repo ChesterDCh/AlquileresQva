@@ -41,6 +41,9 @@ interface AuthContextValue {
     identityDocumentUrl: string;
   }) => Promise<void>;
   updatePreferences: (prefs: {
+    name?: string;
+    nick?: string;
+    avatarUrl?: string;
     phone?: string;
     whatsappPhone?: string;
     whatsappAlerts?: boolean;
@@ -177,6 +180,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   async function updatePreferences(prefs: {
+    name?: string;
+    nick?: string;
+    avatarUrl?: string;
     phone?: string;
     whatsappPhone?: string;
     whatsappAlerts?: boolean;

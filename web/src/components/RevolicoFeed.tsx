@@ -6,14 +6,19 @@ import { CACHE_KEYS, readCache } from '../lib/publicCache';
 import type { FeedAd, FeedResponse, LandlordType, VacationKind } from '../types';
 
 interface Props {
-  landlordType: LandlordType;
+  /** Vacío = Todos los arrendadores: se muestran destacados de los tres tipos. */
+  landlordType: LandlordType | '';
   /** Filtro compartido con la barra de filtros de la página principal. */
   vacationFilter?: '' | VacationKind;
 }
 
 interface FeedItem extends FeedAd {
   source: LandlordType;
+  featured?: boolean;
 }
+
+/** Cantidad de anuncios destacados que aporta cada tipo de arrendador. */
+const FEATURED_PER_TYPE = 2;
 
 const BEACH_WORDS = /playa|beach|\bmar\b|marina|costa|varadero|malec[oó]n|litoral/i;
 const POOL_WORDS = /piscina|pool|alberca/i;
@@ -67,9 +72,24 @@ function cacheFeeds(types: LandlordType[]): FeedResponse[] {
     .filter((feed): feed is FeedResponse => Boolean(feed));
 }
 
-function feedTypesFor(landlordType: LandlordType): LandlordType[] {
+function feedTypesFor(landlordType: LandlordType | ''): LandlordType[] {
+  // Sin filtro se combinan los tres tipos de anuncios.
+  if (!landlordType) return ['DIVISA', 'MONEDA_NACIONAL', 'VACACIONAL'];
   // La renta vacacional se muestra junto a los alquileres nacionales.
   return landlordType === 'MONEDA_NACIONAL' ? ['MONEDA_NACIONAL', 'VACACIONAL'] : [landlordType];
+}
+
+/** Elige hasta dos anuncios destacados de cada tipo, conservando el orden mezclado. */
+function pickFeatured(items: FeedItem[]): FeedItem[] {
+  const counts: Partial<Record<LandlordType, number>> = {};
+  const featured: FeedItem[] = [];
+  for (const item of items) {
+    const count = counts[item.source] || 0;
+    if (count >= FEATURED_PER_TYPE) continue;
+    counts[item.source] = count + 1;
+    featured.push({ ...item, featured: true });
+  }
+  return featured;
 }
 
 export function RevolicoFeed({ landlordType, vacationFilter = '' }: Props) {
@@ -120,29 +140,47 @@ export function RevolicoFeed({ landlordType, vacationFilter = '' }: Props) {
       const cached = cacheFeeds(types);
       if (cached.length && active) setFeeds(cached);
     };
+    // El carrusel se actualiza cada vez que la página vuelve a mostrarse.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') load();
+    };
     window.addEventListener('revolico-feed-updated', load);
     window.addEventListener('alquileresqva-cache-updated', onCache);
+    window.addEventListener('pageshow', load);
+    window.addEventListener('focus', load);
+    document.addEventListener('visibilitychange', onVisible);
 
     return () => {
       active = false;
       window.removeEventListener('revolico-feed-updated', load);
       window.removeEventListener('alquileresqva-cache-updated', onCache);
+      window.removeEventListener('pageshow', load);
+      window.removeEventListener('focus', load);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [landlordType]);
 
+  const isAllLandlords = !landlordType;
   const items = useMemo(() => mergeFeeds(feeds), [feeds]);
-  const hasVacation = items.some((item) => item.vacation);
+  const featured = useMemo(
+    () => (isAllLandlords ? pickFeatured(items) : []),
+    [items, isAllLandlords],
+  );
+  const baseItems = isAllLandlords ? featured : items;
+  const hasVacation = baseItems.some((item) => item.vacation);
   const visible = kind
-    ? items.filter((item) => item.vacation && (kind === 'PLAYA' ? item.beach : item.pool))
-    : items;
+    ? baseItems.filter((item) => item.vacation && (kind === 'PLAYA' ? item.beach : item.pool))
+    : baseItems;
 
   const isNational = landlordType === 'MONEDA_NACIONAL';
   const isVacation = landlordType === 'VACACIONAL';
-  const label = isVacation
-    ? 'Arrendador Vacacional'
-    : isNational
-      ? 'Arrendador Moneda Nacional y Vacacional'
-      : 'Arrendador Divisa';
+  const label = isAllLandlords
+    ? 'Todos los arrendadores'
+    : isVacation
+      ? 'Arrendador Vacacional'
+      : isNational
+        ? 'Arrendador Moneda Nacional y Vacacional'
+        : 'Arrendador Divisa';
   const sourceUrls = Array.from(new Set(feeds.map((feed) => feed.sourceUrl).filter(Boolean)));
   const fetchedAt = feeds
     .map((feed) => feed.fetchedAt)
@@ -170,11 +208,13 @@ export function RevolicoFeed({ landlordType, vacationFilter = '' }: Props) {
           <span className="eyebrow">Anuncios de Revolico · {label}</span>
           <h2>Otras opciones que podrían interesarte</h2>
           <p className="muted">
-            {isVacation
-              ? 'Casas de renta vacacional: en la playa o con piscina.'
-              : isNational
-                ? 'Publicaciones de alquiler nacional y vacacional en Revolico.'
-                : 'Publicaciones de alquiler a extranjeros en Revolico.'}
+            {isAllLandlords
+              ? 'Solo los alquileres destacados de Divisa, Moneda Nacional y Vacacional.'
+              : isVacation
+                ? 'Casas de renta vacacional: en la playa o con piscina.'
+                : isNational
+                  ? 'Publicaciones de alquiler nacional y vacacional en Revolico.'
+                  : 'Publicaciones de alquiler a extranjeros en Revolico.'}
           </p>
         </div>
         <div className="carousel-controls">
@@ -226,7 +266,7 @@ export function RevolicoFeed({ landlordType, vacationFilter = '' }: Props) {
         <div className="revolico-track" ref={trackRef}>
           {visible.map((ad) => (
             <article
-              className={`revolico-card${isNational && ad.source === 'MONEDA_NACIONAL' ? ' cup-card' : ''}${ad.vacation ? ' vacation-card' : ''}`}
+              className={`revolico-card${isNational && ad.source === 'MONEDA_NACIONAL' ? ' cup-card' : ''}${ad.vacation ? ' vacation-card' : ''}${ad.featured ? ' featured-card' : ''}`}
               key={`${ad.source}-${ad.id}`}
             >
               {ad.imageUrl && (
@@ -246,6 +286,16 @@ export function RevolicoFeed({ landlordType, vacationFilter = '' }: Props) {
                 </span>
               )}
               <div className="revolico-body">
+                {ad.featured && (
+                  <span className="revolico-featured-badge">
+                    ★ Destacado ·{' '}
+                    {ad.source === 'MONEDA_NACIONAL'
+                      ? 'Moneda Nacional'
+                      : ad.source === 'VACACIONAL'
+                        ? 'Vacacional'
+                        : 'Divisa'}
+                  </span>
+                )}
                 <div
                   className={`revolico-price ${
                     ad.source === 'MONEDA_NACIONAL' ? 'cup' : 'divisa'
@@ -253,7 +303,9 @@ export function RevolicoFeed({ landlordType, vacationFilter = '' }: Props) {
                 >
                   {money(ad.price)} <span>{ad.currency || (ad.source === 'MONEDA_NACIONAL' ? 'CUP' : 'USD')}</span>
                 </div>
-                <h3 title={ad.title}>{ad.title}</h3>
+                <h3 className={ad.featured ? 'revolico-featured-title' : undefined} title={ad.title}>
+                  {ad.title}
+                </h3>
                 <p className="revolico-location">
                   <MapPin size={14} /> {ad.location || 'Ubicación no indicada'}
                 </p>
