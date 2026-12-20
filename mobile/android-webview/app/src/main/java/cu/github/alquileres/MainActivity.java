@@ -18,6 +18,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -28,9 +29,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Puente nativo de AlquileresQva. La interfaz queda en la web y encima solo se
- * muestran los botones flotantes semitransparentes Explorar, Solicitudes,
- * Publicar y Salir.
+ * WebView de AlquileresQva con barra inferior horizontal y redondeada:
+ * Explorar, Solicitudes, Publicar, Notificaciones y Entrar/Salir.
  */
 public class MainActivity extends Activity {
 
@@ -41,7 +41,9 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private SharedPreferences prefs;
+    private TextView accountButton;
     private boolean fallbackLoaded;
+    private boolean loggedIn;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -51,8 +53,10 @@ public class MainActivity extends Activity {
 
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         webView = findViewById(R.id.webView);
+        accountButton = findViewById(R.id.btnExit);
 
         configureWebView();
+        setAccountLabel(false);
 
         // Cada toque actualiza el contenido (GitHub + Revolico) y luego navega.
         findViewById(R.id.navExplore).setOnClickListener(v -> {
@@ -67,9 +71,21 @@ public class MainActivity extends Activity {
             refreshContent();
             navigate("#/panel?tab=publicar");
         });
+        // Se reutiliza el id navLogin para el botón Notificaciones de la barra inferior.
+        findViewById(R.id.navLogin).setOnClickListener(v -> {
+            refreshContent();
+            navigate("#/panel?tab=notificaciones");
+        });
         findViewById(R.id.btnExit).setOnClickListener(v -> {
             refreshContent();
-            finish();
+            if (!loggedIn) {
+                setAccountLabel(false);
+                webView.evaluateJavascript(
+                        "window.localStorage.removeItem('rentafacil_token');"
+                                + "window.location.hash='#/';window.location.reload();", null);
+            } else {
+                navigate("#/acceso");
+            }
         });
 
         webView.loadUrl(BASE_URL);
@@ -79,6 +95,13 @@ public class MainActivity extends Activity {
     private void refreshContent() {
         webView.evaluateJavascript(
                 "window.AlquileresQvaRefresh && window.AlquileresQvaRefresh();", null);
+    }
+
+    /** Muestra "Salir de la cuenta" con sesión iniciada y "Entrar" sin sesión. */
+    /** Recibe `loggedIn` desde el bridge web y decide el texto del botón. */
+    private void setAccountLabel(boolean loggedIn) {
+        this.loggedIn = loggedIn;
+        accountButton.setText(loggedIn ? "Salir de la cuenta" : "Entrar");
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
@@ -93,7 +116,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.4");
+        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.5");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setAllowUniversalAccessFromFileURLs(true);
         }
@@ -114,7 +137,6 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                // El servidor local no está disponible: se abre el sitio guardado en la APK.
                 if (request.isForMainFrame()
                         && !fallbackLoaded
                         && request.getUrl().toString().startsWith(BASE_URL)) {
@@ -210,7 +232,6 @@ public class MainActivity extends Activity {
             Log.d(TAG, "ui: " + payload);
             prefs.edit().putString("last_ui_event", payload).apply();
             runOnUiThread(() -> {
-                // Cada pulsación actualiza en segundo plano el índice y los feeds de Revolico.
                 refreshContent();
                 try {
                     JSONObject event = new JSONObject(payload);
@@ -235,6 +256,11 @@ public class MainActivity extends Activity {
             prefs.edit().putString("last_revolico_feed", payload).apply();
             runOnUiThread(() -> webView.evaluateJavascript(
                     "window.__updateRevolicoFeed && window.__updateRevolicoFeed(" + payload + ");", null));
+        }
+
+        @JavascriptInterface
+        public void setAccountLabel(boolean loggedIn) {
+            runOnUiThread(() -> MainActivity.this.setAccountLabel(loggedIn));
         }
     }
 }

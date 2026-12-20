@@ -25,3 +25,7 @@ export const vacationKinds = [
 export function isVacationKind(value: string): value is (typeof vacationKinds)[number]['value'] {
   return vacationKinds.some((kind) => kind.value === value);
 }
+
+/** APK firmada publicada en el release de GitHub. */
+export const APK_DOWNLOAD_URL =
+  'https://github.com/ChesterDCh/AlquileresQva/releases/download/v1.5.0/AlquileresQva-1.5.apk';

@@ -8,8 +8,9 @@ import { formatDate, formatPrice, landlordTypeLabel, rentalTypeLabel, statusLabe
 import type { Application, Currency, Property } from '../types';
 import { cubanProvinces } from '../constants';
 
-type Tab = 'propiedades' | 'publicar' | 'recibidas' | 'mias' | 'favoritos' | 'incidencias';
+type Tab = 'propiedades' | 'publicar' | 'recibidas' | 'mias' | 'favoritos' | 'incidencias' | 'notificaciones';
 const tabs: { key: Tab; label: string; icon: ReactNode }[] = [
+  { key: 'notificaciones', label: 'Notificaciones', icon: <Bell size={16} /> },
   { key: 'propiedades', label: 'Mis propiedades', icon: <ListChecks size={16} /> },
   { key: 'publicar', label: 'Publicar', icon: <PlusCircle size={16} /> },
   { key: 'recibidas', label: 'Solicitudes recibidas', icon: <CheckCircle2 size={16} /> },
@@ -103,6 +104,7 @@ export function Dashboard() {
     whatsappAlerts: false,
   });
   const [incidents, setIncidents] = useState<WorkOrder[]>([]);
+  const [notifications, setNotifications] = useState<Application[]>([]);
   const [incidentForm, setIncidentForm] = useState({
     propertyId: '',
     title: '',
@@ -118,6 +120,7 @@ export function Dashboard() {
     ? tabs.filter((item) => item.key === 'propiedades' || item.key === 'recibidas')
     : tabs.filter(
         (item) =>
+          item.key === 'notificaciones' ||
           isArrendador ||
           item.key === 'mias' ||
           item.key === 'favoritos' ||
@@ -185,7 +188,11 @@ export function Dashboard() {
               ? '/properties/favorites'
               : tab === 'incidencias'
                 ? '/work-orders/mine'
-                : null;
+                : tab === 'notificaciones'
+                  ? isArrendador
+                    ? '/applications/received'
+                    : '/applications/mine'
+                  : null;
 
     if (!endpoint) {
       setLoading(false);
@@ -199,6 +206,7 @@ export function Dashboard() {
         if (tab === 'recibidas') setReceived(data.items as Application[]);
         if (tab === 'mias') setMine(data.items as Application[]);
         if (tab === 'favoritos') setFavorites(data.items as Property[]);
+        if (tab === 'notificaciones') setNotifications(data.items as Application[]);
         if (tab === 'incidencias') {
           setIncidents(data.items as WorkOrder[]);
           if (isArrendador) {
@@ -554,6 +562,51 @@ export function Dashboard() {
 
       {notice && <div className="alert alert-success">{notice}</div>}
       {error && <div className="alert alert-error">{error}</div>}
+
+      {tab === 'notificaciones' && (
+        <div className="panel-card notification-panel">
+          <h2>Avisos y novedades</h2>
+          <p className="muted">
+            {isArrendador
+              ? 'Solicitudes recibidas en tus propiedades y cambios de estado.'
+              : 'Estado de tus solicitudes y avisos de alquiler.'}
+          </p>
+          {recovery?.reviewed && (
+            <div className="alert alert-warning">
+              Ya puedes crear una nueva contraseña. Revisa el aviso de la cabecera.
+            </div>
+          )}
+          {loading ? (
+            <p className="muted">Cargando notificaciones…</p>
+          ) : notifications.length ? (
+            <div className="notification-list">
+              {notifications.slice(0, 20).map((item) => (
+                <div className="notification-item" key={item.id}>
+                  <div>
+                    <strong>
+                      {isArrendador
+                        ? item.tenant?.name || 'Un inquilino'
+                        : item.property?.title || 'Tu solicitud'}
+                    </strong>
+                    <p className="muted">
+                      {statusLabel[item.status]} · {formatDate(item.createdAt)}
+                      {item.reservationConfirmed ? ' · Reserva pagada' : ''}
+                    </p>
+                  </div>
+                  <Link
+                    className="btn btn-ghost btn-sm"
+                    to={isArrendador ? '/panel?tab=recibidas' : '/panel?tab=mias'}
+                  >
+                    Ver solicitud
+                  </Link>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="muted">No tienes notificaciones por ahora.</p>
+          )}
+        </div>
+      )}
 
       {tab === 'publicar' && (
         <div className="panel-card publish-card">

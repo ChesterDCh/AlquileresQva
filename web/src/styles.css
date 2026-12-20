@@ -158,6 +158,43 @@ img { max-width: 100%; display: block; }
 .footer-legal a:hover { color: white; text-decoration: underline; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-block: 20px; margin-top: 34px; font-size: .82rem; color: #8fb0a8; }
 
+/* Enlace de descarga del APK, desplazándose desde la derecha. */
+.apk-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--teal-700);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 26px;
+}
+.apk-marquee a {
+  display: inline-block;
+  padding-left: 100%;
+  color: #fff;
+  text-decoration: none;
+  animation: apk-marquee-move 24s linear infinite;
+}
+.apk-marquee a:hover { text-decoration: underline; }
+.apk-marquee-footer { background: #0b3d91; margin-top: 30px; }
+@keyframes apk-marquee-move {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apk-marquee a { animation: none; padding-left: 12px; }
+}
+
+.notification-panel h2 { margin-bottom: 6px; }
+.notification-list { display: grid; gap: 10px; margin-top: 18px; }
+.notification-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: rgba(255,255,255,.7);
+}
+.notification-item strong { font-size: .92rem; }
+.notification-item p { margin-top: 3px; font-size: .82rem; }
+
 /* ---------- Hero ---------- */
 .hero {
   background:

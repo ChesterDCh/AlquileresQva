@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { Brand } from './Brand';
 import { asset } from '../assets';
+import { APK_DOWNLOAD_URL } from '../constants';
 
 export function Footer() {
   const { user } = useAuth();
@@ -32,6 +33,11 @@ export function Footer() {
             <Link to="/condiciones">Condiciones de uso</Link>
           </div>
         </div>
+      </div>
+      <div className="apk-marquee apk-marquee-footer" role="status">
+        <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer">
+          📲 Descarga la app AlquileresQva 1.5 · Explorar, Solicitudes, Publicar, Notificaciones y Entrar/Salir
+        </a>
       </div>
       <div className="container footer-bottom">
         © {new Date().getFullYear()} AlquileresQva · Creado y desarrollado por Yesterman Duboys

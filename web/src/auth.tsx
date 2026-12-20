@@ -2,6 +2,14 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { api, getToken, setToken } from './api';
 import type { LandlordType, RecoveryStatus, User, UserRole } from './types';
 
+declare global {
+  interface Window {
+    AndroidBridge?: { setAccountLabel?: (loggedIn: boolean) => void };
+    AlquileresQvaAuthAction?: () => void;
+    AlquileresQvaNotify?: () => void;
+  }
+}
+
 export interface RegisterData {
   name: string;
   email?: string;
@@ -141,6 +149,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     document.body.classList.toggle('resident-national', Boolean(user?.residentNational));
     return () => document.body.classList.remove('resident-national');
   }, [user?.residentNational]);
+
+  // La barra nativa de la APK cambia "Entrar" por "Salir de la cuenta" con la sesión.
+  useEffect(() => {
+    window.AndroidBridge?.setAccountLabel?.(Boolean(user));
+  }, [user]);
+
+  useEffect(() => {
+    window.AlquileresQvaAuthAction = () => {
+      if (user) {
+        logout();
+        window.location.hash = '#/';
+      } else {
+        window.location.hash = '#/acceso';
+      }
+    };
+    window.AlquileresQvaNotify = () => {
+      window.location.hash = '#/panel?tab=notificaciones';
+    };
+    return () => {
+      delete window.AlquileresQvaAuthAction;
+      delete window.AlquileresQvaNotify;
+    };
+  }, [user]);
 
   async function updatePreferences(prefs: {
     phone?: string;

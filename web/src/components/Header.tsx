@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { BellRing, ClipboardList, Heart, LayoutDashboard, LogOut, PlusCircle } from 'lucide-react';
 
 import { useAuth } from '../auth';
+import { APK_DOWNLOAD_URL } from '../constants';
 import { Brand } from './Brand';
 import { RecoveryPasswordModal } from './RecoveryPasswordModal';
 
@@ -13,6 +14,11 @@ export function Header() {
 
   return (
     <header className="site-header">
+      <div className="apk-marquee" role="status">
+        <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer">
+          📲 Descarga AlquileresQva 1.5 para Android · barra inferior redondeada y actualizaciones
+        </a>
+      </div>
       <div className="container header-inner">
         <Brand />
 

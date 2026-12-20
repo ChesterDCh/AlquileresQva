@@ -4,5 +4,10 @@
     <string name="nav_explore">Explorar</string>
     <string name="nav_requests">Solicitudes</string>
     <string name="publish">Publicar</string>
-    <string name="exit">Salir</string>
+    <string name="notifications">Notificaciones</string>
+    <string name="exit">Entrar</string>
+    <!-- Textos conservados solo para la cabecera oculta que usa el código nativo. -->
+    <string name="nav_login">Acceder</string>
+    <string name="nav_register">Crear cuenta</string>
+    <string name="footer">AlquileresQva</string>
 </resources>
