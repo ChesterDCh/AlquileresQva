@@ -4,7 +4,10 @@ import type { LandlordType, RecoveryStatus, User, UserRole } from './types';
 
 declare global {
   interface Window {
-    AndroidBridge?: { setAccountLabel?: (loggedIn: boolean) => void };
+    AndroidBridge?: {
+      setAccountLabel?: (loggedIn: boolean) => void;
+      notifyPublication?: (title: string, body: string) => void;
+    };
     AlquileresQvaAuthAction?: () => void;
     AlquileresQvaNotify?: () => void;
   }

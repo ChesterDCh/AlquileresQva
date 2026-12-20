@@ -42,82 +42,102 @@
         android:layout_alignParentBottom="true"
         android:visibility="gone" />
 
-    <!-- Barra inferior horizontal y redondeada, con cinco botones. -->
+    <!-- Barra inferior: botones transparentes con icono y etiqueta. -->
     <LinearLayout
         android:id="@+id/fabContainer"
         android:layout_width="match_parent"
-        android:layout_height="62dp"
+        android:layout_height="64dp"
         android:layout_alignParentBottom="true"
         android:background="#FFFFFF"
-        android:elevation="8dp"
+        android:elevation="12dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingStart="5dp"
-        android:paddingEnd="5dp">
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp">
 
-        <Button
+        <TextView
             android:id="@+id/navExplore"
             android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_margin="2dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/nav_explore_bg"
-            android:minWidth="0dp"
+            android:background="@android:color/transparent"
+            android:clickable="true"
+            android:drawableTop="@drawable/ic_nav_explore"
+            android:drawablePadding="2dp"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
             android:text="@string/nav_explore"
-            android:textColor="#111111"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:textColor="#4A4A4A"
+            android:textSize="9.5sp" />
 
-        <Button
+        <TextView
             android:id="@+id/navRequests"
             android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_margin="2dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/nav_requests_bg"
-            android:minWidth="0dp"
+            android:background="@android:color/transparent"
+            android:clickable="true"
+            android:drawableTop="@drawable/ic_nav_requests"
+            android:drawablePadding="2dp"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
             android:text="@string/nav_requests"
-            android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:textColor="#4A4A4A"
+            android:textSize="9.5sp" />
 
-        <Button
+        <TextView
             android:id="@+id/btnPublish"
             android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_margin="2dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/nav_publish_bg"
-            android:minWidth="0dp"
+            android:background="@android:color/transparent"
+            android:clickable="true"
+            android:drawableTop="@drawable/ic_nav_publish"
+            android:drawablePadding="2dp"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
             android:text="@string/publish"
-            android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:textColor="#4A4A4A"
+            android:textSize="9.5sp" />
 
-        <Button
+        <TextView
             android:id="@+id/navLogin"
             android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_margin="2dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/nav_notifications_bg"
-            android:minWidth="0dp"
+            android:background="@android:color/transparent"
+            android:clickable="true"
+            android:drawableTop="@drawable/ic_nav_notifications"
+            android:drawablePadding="2dp"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
             android:text="@string/notifications"
-            android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:textColor="#4A4A4A"
+            android:textSize="9.5sp" />
 
-        <Button
+        <TextView
             android:id="@+id/btnExit"
             android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_margin="2dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/nav_account_bg"
-            android:minWidth="0dp"
+            android:background="@android:color/transparent"
+            android:clickable="true"
+            android:drawableTop="@drawable/ic_nav_account"
+            android:drawablePadding="2dp"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
             android:text="@string/exit"
-            android:textColor="#FFFFFF"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:textColor="#4A4A4A"
+            android:textSize="9.5sp" />
     </LinearLayout>
 </RelativeLayout>

@@ -437,28 +437,16 @@ export function Home() {
             <option value="PLAYA">Casa en la Playa</option>
             <option value="PISCINA">Casa con Piscina</option>
           </select>
-          <button
-            className={`landlord-chip${filters.landlordType === 'DIVISA' ? ' active' : ''}`}
-            onClick={() => update('landlordType', filters.landlordType === 'DIVISA' ? '' : 'DIVISA')}
+          <select
+            aria-label="Arrendador"
+            value={filters.landlordType}
+            onChange={(e) => update('landlordType', e.target.value as Filters['landlordType'])}
           >
-            Arrendador Divisa
-          </button>
-          <button
-            className={`landlord-chip national${filters.landlordType === 'MONEDA_NACIONAL' ? ' active' : ''}`}
-            onClick={() =>
-              update('landlordType', filters.landlordType === 'MONEDA_NACIONAL' ? '' : 'MONEDA_NACIONAL')
-            }
-          >
-            Arrendador Moneda Nacional
-          </button>
-          <button
-            className={`landlord-chip vacation${filters.landlordType === 'VACACIONAL' ? ' active' : ''}`}
-            onClick={() =>
-              update('landlordType', filters.landlordType === 'VACACIONAL' ? '' : 'VACACIONAL')
-            }
-          >
-            Arrendador Vacacional
-          </button>
+            <option value="">Todos los arrendadores</option>
+            <option value="DIVISA">Arrendador Divisa</option>
+            <option value="MONEDA_NACIONAL">Arrendador Moneda Nacional</option>
+            <option value="VACACIONAL">Arrendador Vacacional</option>
+          </select>
           <select
             aria-label="Ordenar"
             value={filters.sort}

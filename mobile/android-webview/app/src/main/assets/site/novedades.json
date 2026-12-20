@@ -1,0 +1,13 @@
+{
+  "updatedAt": "2026-12-20T21:00:00.000Z",
+  "items": [
+    {
+      "id": "web-1.13.0-barra-inferior",
+      "title": "Nueva versión de AlquileresQva",
+      "summary": "Barra inferior con iconos, filtro de arrendador unificado y avisos de nuevas publicaciones.",
+      "createdAt": "2026-12-20T21:00:00.000Z",
+      "kind": "WEB",
+      "url": "https://chesterdch.github.io/AlquileresQva/"
+    }
+  ]
+}

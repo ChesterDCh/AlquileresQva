@@ -2,10 +2,15 @@ package cu.github.alquileres;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -29,8 +34,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * WebView de AlquileresQva con barra inferior horizontal y redondeada:
- * Explorar, Solicitudes, Publicar, Notificaciones y Entrar/Salir.
+ * WebView de AlquileresQva con barra inferior de botones transparentes e
+ * iconografiados: Explorar, Solicitudes, Publicar, Avisos y Entrar/Salir.
  */
 public class MainActivity extends Activity {
 
@@ -38,6 +43,8 @@ public class MainActivity extends Activity {
     private static final String BASE_URL = "http://localhost:4000/";
     private static final String FALLBACK_URL = "file:///android_asset/site/index.html";
     private static final String PREFS = "alquileresqva_native_events";
+    private static final String CHANNEL_ID = "alquileresqva_publicaciones";
+    private static final int NOTIFICATION_PERMISSION = 41;
 
     private WebView webView;
     private SharedPreferences prefs;
@@ -57,6 +64,7 @@ public class MainActivity extends Activity {
 
         configureWebView();
         setAccountLabel(false);
+        setupNotifications();
 
         // Cada toque actualiza el contenido (GitHub + Revolico) y luego navega.
         findViewById(R.id.navExplore).setOnClickListener(v -> {
@@ -71,14 +79,15 @@ public class MainActivity extends Activity {
             refreshContent();
             navigate("#/panel?tab=publicar");
         });
-        // Se reutiliza el id navLogin para el botón Notificaciones de la barra inferior.
+        // Se reutiliza el id navLogin para el botón Avisos de la barra inferior.
         findViewById(R.id.navLogin).setOnClickListener(v -> {
             refreshContent();
             navigate("#/panel?tab=notificaciones");
         });
+        findViewById(R.id.navRegister).setOnClickListener(v -> navigate("#/acceso?tab=register"));
         findViewById(R.id.btnExit).setOnClickListener(v -> {
             refreshContent();
-            if (!loggedIn) {
+            if (loggedIn) {
                 setAccountLabel(false);
                 webView.evaluateJavascript(
                         "window.localStorage.removeItem('rentafacil_token');"
@@ -97,11 +106,66 @@ public class MainActivity extends Activity {
                 "window.AlquileresQvaRefresh && window.AlquileresQvaRefresh();", null);
     }
 
-    /** Muestra "Salir de la cuenta" con sesión iniciada y "Entrar" sin sesión. */
-    /** Recibe `loggedIn` desde el bridge web y decide el texto del botón. */
+    /** Muestra "Salir" con sesión iniciada y "Entrar" sin sesión. */
     private void setAccountLabel(boolean loggedIn) {
         this.loggedIn = loggedIn;
-        accountButton.setText(loggedIn ? "Salir de la cuenta" : "Entrar");
+        if (accountButton != null) {
+            accountButton.setText(loggedIn ? "Salir" : "Entrar");
+        }
+    }
+
+    /** Crea el canal de avisos y pide permiso de notificaciones en Android 13+. */
+    private void setupNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager manager =
+                    (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) {
+                NotificationChannel channel = new NotificationChannel(
+                        CHANNEL_ID,
+                        "Nuevas publicaciones",
+                        NotificationManager.IMPORTANCE_DEFAULT);
+                channel.setDescription("Avisos de nuevas publicaciones en la web de AlquileresQva");
+                manager.createNotificationChannel(channel);
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                    new String[] {"android.permission.POST_NOTIFICATIONS"},
+                    NOTIFICATION_PERMISSION);
+        }
+    }
+
+    /** Notificación nativa de una publicación nueva detectada por la web embebida. */
+    private void showPublicationNotification(String title, String body) {
+        NotificationManager manager =
+                (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) return;
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        != PackageManager.PERMISSION_GRANTED) {
+            Log.d(TAG, "notificación sin permiso");
+            return;
+        }
+
+        Intent intent = new Intent(this, MainActivity.class);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pending = PendingIntent.getActivity(this, 0, intent, flags);
+
+        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(this, CHANNEL_ID)
+                : new Notification.Builder(this);
+        builder.setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setContentIntent(pending)
+                .setAutoCancel(true);
+        manager.notify((int) (System.currentTimeMillis() & 0x7fffffff), builder.build());
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
@@ -116,7 +180,7 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.5");
+        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.6");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setAllowUniversalAccessFromFileURLs(true);
         }
@@ -261,6 +325,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setAccountLabel(boolean loggedIn) {
             runOnUiThread(() -> MainActivity.this.setAccountLabel(loggedIn));
+        }
+
+        /** Aviso nativo de una publicación nueva de la web. */
+        @JavascriptInterface
+        public void notifyPublication(String title, String body) {
+            Log.d(TAG, "publicacion: " + title);
+            String safeTitle = title == null || title.isEmpty() ? "AlquileresQva" : title;
+            String safeBody = body == null ? "" : body;
+            runOnUiThread(() -> showPublicationNotification(safeTitle, safeBody));
         }
     }
 }

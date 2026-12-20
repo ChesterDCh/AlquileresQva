@@ -2,10 +2,11 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Bell, CalendarDays, Check, CheckCircle2, Clock, Filter, Heart, ImagePlus, ListChecks, Pencil, PlusCircle, Trash2, Wrench, X, XCircle } from 'lucide-react';
 import { api, apiWithToken, buildQuery, getChallengeToken } from '../api';
+import { fetchPublicationNotices } from '../lib/publicationNotices';
 import { useAuth } from '../auth';
 import { PropertyCard } from '../components/PropertyCard';
 import { formatDate, formatPrice, landlordTypeLabel, rentalTypeLabel, statusLabel, typeLabel } from '../utils';
-import type { Application, Currency, Property } from '../types';
+import type { Application, Currency, Property, PublicationNotice } from '../types';
 import { cubanProvinces } from '../constants';
 
 type Tab = 'propiedades' | 'publicar' | 'recibidas' | 'mias' | 'favoritos' | 'incidencias' | 'notificaciones';
@@ -105,6 +106,7 @@ export function Dashboard() {
   });
   const [incidents, setIncidents] = useState<WorkOrder[]>([]);
   const [notifications, setNotifications] = useState<Application[]>([]);
+  const [publicationNotices, setPublicationNotices] = useState<PublicationNotice[]>([]);
   const [incidentForm, setIncidentForm] = useState({
     propertyId: '',
     title: '',
@@ -226,6 +228,21 @@ export function Dashboard() {
       active = false;
     };
   }, [tab, user?.id, isArrendador]);
+
+  useEffect(() => {
+    if (tab !== 'notificaciones') return;
+    let active = true;
+    fetchPublicationNotices()
+      .then((items) => {
+        if (active) setPublicationNotices(items);
+      })
+      .catch(() => {
+        if (active) setPublicationNotices([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [tab]);
 
   if (authLoading) return <div className="container section"><div className="skeleton skeleton-detail" /></div>;
   if (!user) {
@@ -604,6 +621,41 @@ export function Dashboard() {
             </div>
           ) : (
             <p className="muted">No tienes notificaciones por ahora.</p>
+          )}
+        </div>
+      )}
+
+      {tab === 'notificaciones' && (
+        <div className="panel-card notification-panel">
+          <h2>Nuevas publicaciones</h2>
+          <p className="muted">
+            Propiedades recién publicadas y novedades del sitio. La APK también las muestra
+            como aviso en la barra del teléfono.
+          </p>
+          {publicationNotices.length ? (
+            <div className="notification-list">
+              {publicationNotices.slice(0, 20).map((item) => (
+                <div className="notification-item" key={item.id}>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p className="muted">
+                      {item.summary} · {formatDate(item.createdAt)}
+                    </p>
+                  </div>
+                  {item.propertyId ? (
+                    <Link className="btn btn-ghost btn-sm" to={`/propiedad/${item.propertyId}`}>
+                      Ver publicación
+                    </Link>
+                  ) : item.url ? (
+                    <a className="btn btn-ghost btn-sm" href={item.url} target="_blank" rel="noreferrer">
+                      Abrir web
+                    </a>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="muted">No hay novedades por ahora.</p>
           )}
         </div>
       )}

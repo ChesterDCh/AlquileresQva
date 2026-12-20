@@ -107,6 +107,17 @@ export interface Application {
   tenant?: User;
 }
 
+/** Aviso de una publicación nueva (propiedad o novedad del sitio). */
+export interface PublicationNotice {
+  id: string;
+  title: string;
+  summary: string;
+  createdAt: string;
+  kind?: 'PROPIEDAD' | 'WEB';
+  propertyId?: string;
+  url?: string;
+}
+
 export interface Paginated<T> {
   items: T[];
   total: number;

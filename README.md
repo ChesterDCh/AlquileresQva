@@ -1,8 +1,8 @@
 # AlquileresQva — MVP de renta de casas y apartamentos
 
-**Versión actual de la web: `v1.12.0`** · [Historial de versiones](#11-historial-de-versiones-web)
+**Versión actual de la web: `v1.13.0`** · [Historial de versiones](#11-historial-de-versiones-web)
 
-**Descarga la app Android 1.5:** [AlquileresQva-1.5.apk](https://github.com/ChesterDCh/AlquileresQva/releases/download/v1.5.0/AlquileresQva-1.5.apk)
+**Descarga la app Android 1.6:** [AlquileresQva-1.6.apk](https://github.com/ChesterDCh/AlquileresQva/releases/download/v1.6.0/AlquileresQva-1.6.apk)
 
 Aplicación full-stack en español con **tres proyectos independientes**:
 
@@ -189,7 +189,15 @@ Para escalar a PostgreSQL, cambia `provider` en `api/prisma/schema.prisma`, conf
 
 ## 11. Historial de versiones (web)
 
-Cambios de la interfaz web (`web/`), ordenados de la versión más reciente a la más antigua. La versión publicada es **v1.12.0**; se recomienda usar el mismo número para la etiqueta (`tag`) de GitHub. La APK nativa correspondiente es **1.5** (`v1.5.0`).
+Cambios de la interfaz web (`web/`), ordenados de la versión más reciente a la más antigua. La versión publicada es **v1.13.0**; se recomienda usar el mismo número para la etiqueta (`tag`) de GitHub. La APK nativa correspondiente es **1.6** (`v1.6.0`).
+
+### v1.13.0 — Barra inferior con iconos, filtro de arrendador y avisos de publicaciones
+
+- La APK usa una barra inferior de botones **transparentes e iconografiados**: Explorar, Solicitudes, Publicar, Avisos y Entrar/Salir. Cada botón muestra un icono vectorial sobre su etiqueta, sin fondos de colores. El botón de cuenta dice `Entrar` sin sesión y `Salir` con sesión iniciada.
+- En la portada, los filtros **Arrendador Divisa**, **Arrendador Moneda Nacional** y **Arrendador Vacacional** se unifican en una sola lista desplegable **Arrendador**, situada junto a **Tipo de renta**.
+- Nuevos avisos de publicaciones: la web consulta `/api/properties/news` y muestra las novedades en la pestaña **Notificaciones** y como aviso emergente. En GitHub Pages y dentro de la APK se lee `novedades.json` publicado junto al sitio, de modo que los usuarios de la APK reciben la notificación nativa de Android (`AndroidBridge.notifyPublication`).
+- El release de GitHub se titula solo `AlquileresQva 1.6`, sin descripciones del diseño.
+- Archivos: `web/src/pages/Home.tsx`, `web/src/pages/Dashboard.tsx`, `web/src/components/PublicationNotifier.tsx`, `web/src/lib/publicationNotices.ts`, `web/src/types.ts`, `web/src/auth.tsx`, `web/src/App.tsx`, `web/src/constants.ts`, `web/src/styles.css`, `web/public/novedades.json`, `api/src/routes/properties.routes.ts`, `mobile/android-webview/app/src/main/java/cu/github/alquileres/MainActivity.java`, `mobile/android-webview/app/src/main/res/layout/main.xml`, `mobile/android-webview/app/src/main/res/drawable/ic_nav_*.xml`, `mobile/android-webview/app/src/main/res/drawable/ic_notification.xml` y `mobile/android-webview/app/build.gradle`.
 
 ### v1.5.0 — Barra inferior redondeada y descarga desde la web
 
@@ -367,7 +375,7 @@ La versión Android distribuible está en `mobile/android-webview/`. Es un proye
 adb reverse tcp:4000 tcp:4000
 ```
 
-La actividad nativa aporta una **barra inferior horizontal y redondeada** con cinco botones: **Explorar** (blanco), **Solicitudes** (azul), **Publicar** (rojo), **Notificaciones** (verde) y **Entrar / Salir de la cuenta** (negro). El último botón dice `Entrar` sin sesión, abre `#/acceso`, y cambia a `Salir de la cuenta` cuando `AuthProvider` detecta la sesión (`rentafacil_token`); al tocarlo se cierra la sesión. **Notificaciones** abre `#/panel?tab=notificaciones`, la nueva pestaña del panel que lista solicitudes recibidas o propias y avisos de recuperación. Los cuatro destinos de la barra vuelven a descargar la caché pública antes de navegar. También conserva el puente `AndroidBridge` que captura clics/campos/rutas emitidos por la versión web y la persistencia en `SharedPreferences`. El icono sale de `web/Alquileres en La Habana.jpg`. Si el servidor local no responde, la WebView abre automáticamente la copia estática empaquetada en `assets/site/`.
+La actividad nativa aporta una **barra inferior de botones transparentes e iconografiados** con cinco destinos: **Explorar**, **Solicitudes**, **Publicar**, **Avisos** y **Entrar / Salir**. Cada botón dibuja un icono vectorial sobre su etiqueta con fondo transparente. El último botón dice `Entrar` sin sesión, abre `#/acceso`, y cambia a `Salir` cuando `AuthProvider` detecta la sesión (`rentafacil_token`); al tocarlo se cierra la sesión. **Avisos** abre `#/panel?tab=notificaciones`, la pestaña del panel que lista solicitudes recibidas o propias, avisos de recuperación y **nuevas publicaciones**. Los cuatro destinos de la barra vuelven a descargar la caché pública antes de navegar. También conserva el puente `AndroidBridge` que captura clics/campos/rutas emitidos por la versión web, la persistencia en `SharedPreferences` y el aviso nativo de publicaciones (`notifyPublication`, canal `alquileresqva_publicaciones`). El icono sale de `web/Alquileres en La Habana.jpg`. Si el servidor local no responde, la WebView abre automáticamente la copia estática empaquetada en `assets/site/`.
 
 Cada pulsación de un botón, enlace o campo actualiza en segundo plano la caché del teléfono (`web/src/lib/publicCache.ts`): vuelve a descargar el listado del índice y los dos feeds de Revolico y los guarda en `localStorage`. La portada arranca sin publicaciones de demostración (`web/src/github/setup.ts` y `api/prisma/seed.ts`); las publicaciones reales las crean los usuarios desde la APK.
 
@@ -380,7 +388,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb reverse tcp:4000 tcp:4000
 ```
 
-Si no hay Android Studio ni Gradle instalados, `mobile/android-webview/repack_apk.py` reempaqueta el APK existente: parchea la URL de la API en `classes.dex`, reemplaza iconos y `assets/site/`, alinea `resources.arsc` a 4 bytes y elimina la firma vieja para volver a firmar con `apksigner`. La APK **1.5** se reconstruyó con `apktool` desde esa base, se alineó con `align_apk.py`, se firmó con la clave de depuración y quedó en `C:\Users\Chester\AppData\Local\Temp\opencode\apkbuild\AlquileresQva-1.5.apk`. Está instalada en el **Vortex HD65 Ultra** (`HD65ULTRA00858576`) y se publica en el [release v1.5.0](https://github.com/ChesterDCh/AlquileresQva/releases/tag/v1.5.0).
+Si no hay Android Studio ni Gradle instalados, `mobile/android-webview/repack_apk.py` reempaqueta el APK existente: parchea la URL de la API en `classes.dex`, reemplaza iconos y `assets/site/`, alinea `resources.arsc` a 4 bytes y elimina la firma vieja para volver a firmar con `apksigner`. La APK **1.6** se reconstruyó con `apktool` desde esa base, se alineó con `align_apk.py`, se firmó con la clave de depuración y quedó en `C:\Users\Chester\AppData\Local\Temp\opencode\apkbuild\AlquileresQva-1.6.apk`. Está instalada en el **Vortex HD65 Ultra** (`HD65ULTRA00858576`) y se publica en el [release v1.6.0](https://github.com/ChesterDCh/AlquileresQva/releases/tag/v1.6.0).
 
 Los metadatos cifrados del proyecto Sketchware original no se sobrescribieron; por eso el proyecto `603` sigue intacto y se puede restaurar desde `mobile/sketchware-backup/`.
 

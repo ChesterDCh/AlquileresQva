@@ -28,4 +28,4 @@ export function isVacationKind(value: string): value is (typeof vacationKinds)[n
 
 /** APK firmada publicada en el release de GitHub. */
 export const APK_DOWNLOAD_URL =
-  'https://github.com/ChesterDCh/AlquileresQva/releases/download/v1.5.0/AlquileresQva-1.5.apk';
+  'https://github.com/ChesterDCh/AlquileresQva/releases/download/v1.6.0/AlquileresQva-1.6.apk';

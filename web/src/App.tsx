@@ -4,6 +4,7 @@ import { AuthProvider } from './auth';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { RequestNotifier } from './components/RequestNotifier';
+import { PublicationNotifier } from './components/PublicationNotifier';
 import { Home } from './pages/Home';
 import { PropertyDetail } from './pages/PropertyDetail';
 import { AuthPage } from './pages/AuthPage';
@@ -29,6 +30,7 @@ function Layout() {
       <ScrollToTop />
       <Header />
       <RequestNotifier />
+      <PublicationNotifier />
       <main>
         <Routes>
           <Route path="/" element={<Home />} />

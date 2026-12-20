@@ -343,6 +343,44 @@ router.get(
   }),
 );
 
+/**
+ * Avisos de publicaciones nuevas. La web los consulta periódicamente para
+ * mostrar un aviso emergente y notificar a los usuarios de la APK.
+ */
+router.get(
+  '/news',
+  wrap(async (_req, res) => {
+    const properties = await prisma.property.findMany({
+      where: { available: true, hiddenAt: null },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+      select: {
+        id: true,
+        title: true,
+        city: true,
+        price: true,
+        currency: true,
+        landlordType: true,
+        createdAt: true,
+      },
+    });
+
+    res.json({
+      items: properties.map((property) => ({
+        id: `propiedad-${property.id}-${property.createdAt.getTime()}`,
+        title: 'Nueva propiedad publicada',
+        summary: `${property.title} · ${property.city} · ${property.price.toLocaleString('es-MX')} ${
+          property.currency || 'CUP'
+        }`,
+        createdAt: property.createdAt.toISOString(),
+        kind: 'PROPIEDAD',
+        propertyId: property.id,
+      })),
+      serverTime: new Date().toISOString(),
+    });
+  }),
+);
+
 router.post(
   '/',
   requireAuth,
