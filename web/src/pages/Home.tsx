@@ -1,8 +1,9 @@
-﻿import { useEffect, useState, type FormEvent } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+﻿import { useEffect, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { api, buildQuery } from '../api';
 import { AdminPropertyModal } from '../components/AdminPropertyModal';
 import { PropertyCard } from '../components/PropertyCard';
+import { RentalMap } from '../components/RentalMap';
 import { RevolicoFeed } from '../components/RevolicoFeed';
 import { CACHE_KEYS, readCache } from '../lib/publicCache';
 import { useAuth } from '../auth';
@@ -282,11 +283,6 @@ export function Home() {
     };
   }, [filters, page, isLandlord, user?.id, user?.role, reloadTick]);
 
-  function handleSearch(event: FormEvent) {
-    event.preventDefault();
-    setPage(1);
-  }
-
   // Sin filtro (Todos los arrendadores) el carrusel muestra los tres tipos.
   const feedType: LandlordType | '' = filters.landlordType;
 
@@ -322,46 +318,7 @@ export function Home() {
             </div>
           </div>
 
-          <form className="search-panel" onSubmit={handleSearch}>
-            <div className="search-panel-title">
-              <Search size={18} /> Busca tu próximo hogar
-            </div>
-            <label>
-              <span>¿Dónde quieres vivir?</span>
-              <select value={filters.q} onChange={(e) => update('q', e.target.value)}>
-                <option value="">Todas las provincias</option>
-                {cubanProvinces.map((province) => (
-                  <option key={province} value={province}>{province}</option>
-                ))}
-              </select>
-            </label>
-            <div className="search-row">
-              <label>
-                <span>Tipo</span>
-                <select
-                  value={filters.type}
-                  onChange={(e) => update('type', e.target.value as Filters['type'])}
-                >
-                  <option value="">Todos</option>
-                  <option value="APARTMENT">Apartamento</option>
-                  <option value="HOUSE">Casa</option>
-                </select>
-              </label>
-              <label>
-                <span>Precio máx.</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={filters.maxPrice}
-                  onChange={(e) => update('maxPrice', e.target.value)}
-                  placeholder="Sin límite"
-                />
-              </label>
-            </div>
-            <button className="btn btn-primary btn-block" type="submit">
-              <Search size={17} /> Buscar propiedades
-            </button>
-          </form>
+          <RentalMap />
         </div>
       </section>
 

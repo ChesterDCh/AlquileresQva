@@ -1,6 +1,14 @@
 {
-  "updatedAt": "2026-12-20T22:30:00.000Z",
+  "updatedAt": "2026-12-21T12:00:00.000Z",
   "items": [
+    {
+      "id": "web-1.15.0-mapa-rentas",
+      "title": "Nueva versión de AlquileresQva",
+      "summary": "La portada muestra un mapa de Google con rentas cercanas que sigue tu ubicación en vivo.",
+      "createdAt": "2026-12-21T12:00:00.000Z",
+      "kind": "WEB",
+      "url": "https://chesterdch.github.io/AlquileresQva/"
+    },
     {
       "id": "web-1.14.0-perfil-destacados",
       "title": "Nueva versión de AlquileresQva",

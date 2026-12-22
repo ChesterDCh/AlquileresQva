@@ -1,8 +1,8 @@
 # AlquileresQva — MVP de renta de casas y apartamentos
 
-**Versión actual de la web: `v1.14.0`** · [Historial de versiones](#11-historial-de-versiones-web)
+**Versión actual de la web: `v1.15.0`** · [Historial de versiones](#11-historial-de-versiones-web)
 
-**Descarga la app Android 1.7:** [AlquileresQva-1.7.apk](https://github.com/ChesterDCh/AlquileresQva/releases/download/v1.7.0/AlquileresQva-1.7.apk)
+**Descarga la app Android 1.8:** [AlquileresQva-1.8.apk](https://github.com/ChesterDCh/AlquileresQva/releases/download/v1.8.0/AlquileresQva-1.8.apk)
 
 Aplicación full-stack en español con **tres proyectos independientes**:
 
@@ -189,7 +189,14 @@ Para escalar a PostgreSQL, cambia `provider` en `api/prisma/schema.prisma`, conf
 
 ## 11. Historial de versiones (web)
 
-Cambios de la interfaz web (`web/`), ordenados de la versión más reciente a la más antigua. La versión publicada es **v1.14.0**; se recomienda usar el mismo número para la etiqueta (`tag`) de GitHub. La APK nativa correspondiente es **1.7** (`v1.7.0`).
+Cambios de la interfaz web (`web/`), ordenados de la versión más reciente a la más antigua. La versión publicada es **v1.15.0**; se recomienda usar el mismo número para la etiqueta (`tag`) de GitHub. La APK nativa correspondiente es **1.8** (`v1.8.0`).
+
+### v1.15.0 — Mapa de rentas en vivo en la portada
+
+- La portada sustituye el buscador del banner por un **mapa de Google** con las rentas y alquileres cercanos; ocupa el mismo espacio y conserva la cabecera, el marquee y la barra de filtros del sitio.
+- El mapa se centra en la **ubicación del usuario** (GPS, datos móviles o Wi-Fi) con `watchPosition` y se recarga cuando el dispositivo informa un desplazamiento de más de ~500 m; sin ubicación disponible muestra La Habana (23.0881618, -82.3853062) e incluye el enlace **Abrir en Google Maps**.
+- La APK concede el acceso a la ubicación de la WebView (`onGeolocationPermissionsShowPrompt`) después de pedir el permiso de Android, y declara `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION`.
+- Archivos: `web/src/components/RentalMap.tsx`, `web/src/pages/Home.tsx`, `web/src/styles.css`, `web/public/novedades.json`, `mobile/android-webview/app/src/main/java/cu/github/alquileres/MainActivity.java`, `mobile/android-webview/app/src/main/AndroidManifest.xml` y `mobile/android-webview/app/build.gradle`.
 
 ### v1.14.0 — Perfil del usuario, anuncios destacados y selector de fotos
 
@@ -383,7 +390,7 @@ La versión Android distribuible está en `mobile/android-webview/`. Es un proye
 adb reverse tcp:4000 tcp:4000
 ```
 
-La actividad nativa aporta una **barra inferior de botones transparentes e iconografiados** con cinco destinos: **Explorar**, **Solicitudes**, **Publicar**, **Avisos** y **Entrar / Salir**. Cada botón dibuja un icono vectorial sobre su etiqueta con fondo transparente. El último botón dice `Entrar` sin sesión, abre `#/acceso`, y cambia a `Salir` cuando `AuthProvider` detecta la sesión (`rentafacil_token`); al tocarlo se cierra la sesión. **Avisos** abre `#/panel?tab=notificaciones`, la pestaña del panel que lista solicitudes recibidas o propias, avisos de recuperación y **nuevas publicaciones**. Los cuatro destinos de la barra vuelven a descargar la caché pública antes de navegar. También conserva el puente `AndroidBridge` que captura clics/campos/rutas emitidos por la versión web, la persistencia en `SharedPreferences` y el aviso nativo de publicaciones (`notifyPublication`, canal `alquileresqva_publicaciones`). Incluye el selector de archivos del sistema (`onShowFileChooser`) para que los campos de foto del carnet y del perfil funcionen desde la WebView. El icono sale de `web/Alquileres en La Habana.jpg`. Si el servidor local no responde, la WebView abre automáticamente la copia estática empaquetada en `assets/site/`.
+La actividad nativa aporta una **barra inferior de botones transparentes e iconografiados** con cinco destinos: **Explorar**, **Solicitudes**, **Publicar**, **Avisos** y **Entrar / Salir**. Cada botón dibuja un icono vectorial sobre su etiqueta con fondo transparente. El último botón dice `Entrar` sin sesión, abre `#/acceso`, y cambia a `Salir` cuando `AuthProvider` detecta la sesión (`rentafacil_token`); al tocarlo se cierra la sesión. **Avisos** abre `#/panel?tab=notificaciones`, la pestaña del panel que lista solicitudes recibidas o propias, avisos de recuperación y **nuevas publicaciones**. Los cuatro destinos de la barra vuelven a descargar la caché pública antes de navegar. También conserva el puente `AndroidBridge` que captura clics/campos/rutas emitidos por la versión web, la persistencia en `SharedPreferences` y el aviso nativo de publicaciones (`notifyPublication`, canal `alquileresqva_publicaciones`). Incluye el selector de archivos del sistema (`onShowFileChooser`) para que los campos de foto del carnet y del perfil funcionen desde la WebView, y el acceso a la ubicación del dispositivo (`onGeolocationPermissionsShowPrompt`) para el mapa de la portada. El icono sale de `web/Alquileres en La Habana.jpg`. Si el servidor local no responde, la WebView abre automáticamente la copia estática empaquetada en `assets/site/`.
 
 Cada pulsación de un botón, enlace o campo actualiza en segundo plano la caché del teléfono (`web/src/lib/publicCache.ts`): vuelve a descargar el listado del índice y los dos feeds de Revolico y los guarda en `localStorage`. La portada arranca sin publicaciones de demostración (`web/src/github/setup.ts` y `api/prisma/seed.ts`); las publicaciones reales las crean los usuarios desde la APK.
 
@@ -396,7 +403,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb reverse tcp:4000 tcp:4000
 ```
 
-Si no hay Android Studio ni Gradle instalados, `mobile/android-webview/repack_apk.py` reempaqueta el APK existente: parchea la URL de la API en `classes.dex`, reemplaza iconos y `assets/site/`, alinea `resources.arsc` a 4 bytes y elimina la firma vieja para volver a firmar con `apksigner`. La APK **1.7** se reconstruyó con `apktool` desde esa base, se alineó con `align_apk.py`, se firmó con la clave de depuración y quedó en `C:\Users\Chester\AppData\Local\Temp\opencode\apkbuild\AlquileresQva-1.7.apk`. Está instalada en el **Vortex HD65 Ultra** (`HD65ULTRA00858576`) y se publica en el [release v1.7.0](https://github.com/ChesterDCh/AlquileresQva/releases/tag/v1.7.0).
+Si no hay Android Studio ni Gradle instalados, `mobile/android-webview/repack_apk.py` reempaqueta el APK existente: parchea la URL de la API en `classes.dex`, reemplaza iconos y `assets/site/`, alinea `resources.arsc` a 4 bytes y elimina la firma vieja para volver a firmar con `apksigner`. La APK **1.8** se reconstruyó con `apktool` desde esa base, se alineó con `align_apk.py`, se firmó con la clave de depuración y quedó en `C:\Users\Chester\AppData\Local\Temp\opencode\apkbuild\AlquileresQva-1.8.apk`. Está instalada en el **Vortex HD65 Ultra** (`HD65ULTRA00858576`) y se publica en el [release v1.8.0](https://github.com/ChesterDCh/AlquileresQva/releases/tag/v1.8.0).
 
 Los metadatos cifrados del proyecto Sketchware original no se sobrescribieron; por eso el proyecto `603` sigue intacto y se puede restaurar desde `mobile/sketchware-backup/`.
 

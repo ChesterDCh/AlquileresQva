@@ -1,5 +1,6 @@
 package cu.github.alquileres;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Notification;
@@ -16,6 +17,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -47,11 +49,14 @@ public class MainActivity extends Activity {
     private static final String CHANNEL_ID = "alquileresqva_publicaciones";
     private static final int NOTIFICATION_PERMISSION = 41;
     private static final int FILE_CHOOSER_REQUEST = 42;
+    private static final int LOCATION_PERMISSION = 43;
 
     private WebView webView;
     private SharedPreferences prefs;
     private TextView accountButton;
     private ValueCallback<Uri[]> filePathCallback;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
     private boolean fallbackLoaded;
     private boolean loggedIn;
 
@@ -181,9 +186,10 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setGeolocationEnabled(true);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.7");
+        settings.setUserAgentString(settings.getUserAgentString() + " AlquileresQvaAndroid/1.8");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setAllowUniversalAccessFromFileURLs(true);
         }
@@ -264,7 +270,43 @@ public class MainActivity extends Activity {
                     return false;
                 }
             }
+
+            /** El mapa pide la ubicación: se concede tras el permiso de Android. */
+            @Override
+            public void onGeolocationPermissionsShowPrompt(
+                    String origin,
+                    GeolocationPermissions.Callback callback) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                        && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                                != PackageManager.PERMISSION_GRANTED) {
+                    pendingGeoCallback = callback;
+                    pendingGeoOrigin = origin;
+                    requestPermissions(
+                            new String[] {
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            },
+                            LOCATION_PERMISSION);
+                    return;
+                }
+                callback.invoke(origin, true, false);
+            }
         });
+    }
+
+    /** Responde a la petición de ubicación del mapa cuando el usuario decide. */
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == LOCATION_PERMISSION && pendingGeoCallback != null) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     /** Devuelve a la web la foto elegida en el selector del sistema. */

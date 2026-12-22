@@ -16,7 +16,7 @@ export function Header() {
     <header className="site-header">
       <div className="apk-marquee" role="status">
         <a href={APK_DOWNLOAD_URL} target="_blank" rel="noreferrer">
-          📲 Descarga AlquileresQva 1.7 para Android · perfil con foto, anuncios destacados y avisos
+          📲 Descarga AlquileresQva 1.8 para Android · mapa de rentas en vivo, perfil y avisos
         </a>
       </div>
       <div className="container header-inner">
